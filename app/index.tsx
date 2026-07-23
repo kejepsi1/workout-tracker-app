@@ -1,0 +1,171 @@
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
+import { Link, useRouter } from "expo-router";
+import { Colors, Spacing, BorderRadius } from "../constants/theme";
+import { useWorkout } from "../hooks/use-workout";
+
+export default function Index() {
+  const router = useRouter();
+  const { plans, sessions, clearPending, setPendingFromPlan } = useWorkout();
+
+  const startCustomWorkout = () => {
+    clearPending();
+    router.push('/workout/active');
+  };
+
+  const startFromPlan = (plan: any) => {
+    setPendingFromPlan(plan);
+    router.push('/workout/active');
+  };
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Summary</Text>
+      </View>
+
+      <TouchableOpacity 
+        style={styles.mainAction}
+        onPress={startCustomWorkout}
+      >
+        <Text style={styles.mainActionText}>Start Empty Workout</Text>
+      </TouchableOpacity>
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Training Plans</Text>
+          <Link href="/plans/create" asChild>
+            <TouchableOpacity onPress={() => clearPending()}>
+              <Text style={styles.linkText}>New Plan</Text>
+            </TouchableOpacity>
+          </Link>
+        </View>
+        
+        {plans.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyText}>Create a plan to save time during your session.</Text>
+          </View>
+        ) : (
+          plans.map(plan => (
+            <TouchableOpacity 
+              key={plan.id} 
+              style={styles.planCard}
+              onPress={() => startFromPlan(plan)}
+            >
+              <Text style={styles.planName}>{plan.name}</Text>
+              <Text style={styles.planDetails}>{plan.exerciseIds.length} Exercises</Text>
+            </TouchableOpacity>
+          ))
+        )}
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>History</Text>
+        {sessions.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyText}>No recent workouts yet.</Text>
+          </View>
+        ) : (
+          sessions.map(session => (
+            <View key={session.id} style={styles.historyCard}>
+              <Text style={styles.historyDate}>{new Date(session.date).toLocaleDateString()}</Text>
+              <Text style={styles.historyName}>
+                {session.planId || 'Custom Session'}
+              </Text>
+            </View>
+          ))
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  content: {
+    padding: Spacing.md,
+  },
+  header: {
+    marginBottom: Spacing.lg,
+  },
+  title: {
+    fontSize: 34,
+    fontWeight: 'bold',
+    color: Colors.text,
+  },
+  mainAction: {
+    backgroundColor: Colors.primary,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    alignItems: 'center',
+    marginBottom: Spacing.xl,
+  },
+  mainActionText: {
+    color: Colors.background,
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  section: {
+    marginBottom: Spacing.xl,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: Spacing.md,
+  },
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: Colors.text,
+  },
+  linkText: {
+    color: Colors.primary,
+    fontSize: 16,
+  },
+  emptyCard: {
+    backgroundColor: Colors.card,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  emptyText: {
+    color: Colors.textSecondary,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  planCard: {
+    backgroundColor: Colors.card,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.sm,
+  },
+  planName: {
+    color: Colors.text,
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  planDetails: {
+    color: Colors.textSecondary,
+    fontSize: 14,
+  },
+  historyCard: {
+    backgroundColor: Colors.card,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.sm,
+  },
+  historyDate: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    marginBottom: 2,
+  },
+  historyName: {
+    color: Colors.text,
+    fontSize: 16,
+    fontWeight: '500',
+  },
+});
