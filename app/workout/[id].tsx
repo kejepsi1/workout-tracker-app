@@ -1,13 +1,16 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
-import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { useWorkout } from "../../hooks/use-workout";
-import { Colors, Spacing, BorderRadius } from "../../constants/theme";
 import { Ionicons } from "@expo/vector-icons";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { BorderRadius, Colors, Spacing } from "../../constants/theme";
+import { useWorkout } from "../../hooks/use-workout";
 
 export default function WorkoutDetail() {
-  const { id } = useLocalSearchParams();
+  // Specify string type for params
+  const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { sessions, plans, exercises } = useWorkout();
+  
+  // Extract deleteSession from our hook
+  const { sessions, plans, exercises, deleteSession } = useWorkout();
 
   const session = sessions.find(s => s.id === id);
   
@@ -30,6 +33,25 @@ export default function WorkoutDetail() {
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     return `${mins} min`;
+  };
+
+  // Standard iOS UX: Ask for confirmation before a destructive action
+  const handleDelete = () => {
+    Alert.alert(
+      "Delete Workout",
+      "Are you sure you want to delete this workout? This action cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { 
+          text: "Delete", 
+          style: "destructive", // Renders red on iOS
+          onPress: () => {
+            deleteSession(session.id);
+            router.replace('/'); // Send user back to the home screen
+          } 
+        }
+      ]
+    );
   };
 
   return (
@@ -79,6 +101,14 @@ export default function WorkoutDetail() {
           );
         })}
       </ScrollView>
+
+      {/* Footer pinned to the bottom of the screen */}
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
+          <Ionicons name="trash-outline" size={20} color={Colors.error} />
+          <Text style={styles.deleteButtonText}>Delete Workout</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -161,5 +191,28 @@ const styles = StyleSheet.create({
   setValue: {
     color: Colors.text,
     fontSize: 16,
+  },
+  footer: {
+    padding: Spacing.md,
+    paddingBottom: Spacing.xl, // Extra padding for safe area on newer iPhones
+    borderTopWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.background,
+  },
+  deleteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.error,
+    gap: 8,
+  },
+  deleteButtonText: {
+    color: Colors.error,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

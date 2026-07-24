@@ -28,7 +28,7 @@ export const EXERCISE_LIBRARY: Exercise[] = [
   {
     id: '4',
     name: 'Curl-up (McGill)',
-    type: 'strength',
+    type: 'cardio',
     icon: 'body-outline',
     primaryMuscle: 'Core',
     secondaryMuscles: ['Abs']
@@ -36,7 +36,7 @@ export const EXERCISE_LIBRARY: Exercise[] = [
   {
     id: '5',
     name: 'Side Plank (McGill)',
-    type: 'strength',
+    type: 'cardio',
     icon: 'body-outline',
     primaryMuscle: 'Core',
     secondaryMuscles: ['Obliques']
@@ -44,9 +44,17 @@ export const EXERCISE_LIBRARY: Exercise[] = [
   {
     id: '6',
     name: 'Bird Dog (McGill)',
-    type: 'strength',
+    type: 'cardio',
     icon: 'body-outline',
     primaryMuscle: 'Core',
     secondaryMuscles: ['Lower Back', 'Glutes']
+  },
+  {
+    id: '7',
+    name: 'L-Sit Hold',
+    type: 'cardio',
+    icon: 'body-outline',
+    primaryMuscle: 'Abs',
+    secondaryMuscles: ['Hip Flexors', 'Shoulders']
   }
 ];

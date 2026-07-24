@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { Exercise, TrainingPlan, WorkoutSession } from '../constants/theme';
 import { EXERCISE_LIBRARY } from './use-workout-store';
 
@@ -20,6 +20,7 @@ interface WorkoutContextType {
   removePendingExercise: (id: string) => void;
   clearPending: () => void;
   setPendingFromPlan: (plan: TrainingPlan) => void;
+  deleteSession: (id: string) => void;
 }
 
 const WorkoutContext = createContext<WorkoutContextType | undefined>(undefined);
@@ -78,6 +79,10 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     setActivePlanId(null);
   }, [activePlanId]);
 
+  const deleteSession = useCallback((id: string) => {
+  setSessions(prev => prev.filter(session => session.id !== id));
+}, []);
+
   const addPendingExercise = useCallback((exercise: Exercise) => {
     setPendingExercises(prev => [...prev, exercise]);
   }, []);
@@ -114,6 +119,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
       activePlanId,
       addPlan,
       saveSession,
+      deleteSession,
       addPendingExercise,
       removePendingExercise,
       clearPending,
