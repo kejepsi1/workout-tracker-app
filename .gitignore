@@ -41,3 +41,9 @@ app-example
 # generated native folders
 /ios
 /android
+
+
+# .md files other than README
+
+AGENTS.md
+ARCHITECTURE.md

@@ -1,9 +1,9 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Alert } from "react-native";
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "expo-router";
-import { Colors, Spacing, BorderRadius, SessionExercise, SetEntry } from "../../constants/theme";
-import { useWorkout } from "../../hooks/use-workout";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { BorderRadius, Colors, SessionExercise, SetEntry, Spacing } from "../../constants/theme";
+import { useWorkout } from "../../hooks/use-workout";
 
 export default function ActiveWorkout() {
   const router = useRouter();
@@ -12,27 +12,25 @@ export default function ActiveWorkout() {
   const [seconds, setSeconds] = useState(0);
   const [sessionExercises, setSessionExercises] = useState<SessionExercise[]>([]);
   
-  // Initialize session exercises from pending (if any)
+// Track how many exercises have been synced to avoid duplicates
+  const processedCount = useRef(0);
+
+  // Sync new pending exercises added during workout or from initial load
   useEffect(() => {
-    if (sessionExercises.length === 0 && pendingExercises.length > 0) {
-      const initial = pendingExercises.map(e => ({
-        id: Math.random().toString(36).substr(2, 9),
+    if (pendingExercises.length > processedCount.current) {
+      // Find only the newly added exercises
+      const newExercises = pendingExercises.slice(processedCount.current);
+      
+      const newSessionExercises = newExercises.map(e => ({
+        id: Math.random().toString(36).substring(2, 9),
         exerciseId: e.id,
         sets: [{ id: '1', weight: 0, reps: 0, isCompleted: false }]
       }));
-      setSessionExercises(initial);
-    }
-  }, [pendingExercises]);
 
-  // Sync new pending exercises added during workout
-  useEffect(() => {
-    if (pendingExercises.length > sessionExercises.length) {
-      const lastAdded = pendingExercises[pendingExercises.length - 1];
-      setSessionExercises(prev => [...prev, {
-        id: Math.random().toString(36).substr(2, 9),
-        exerciseId: lastAdded.id,
-        sets: [{ id: '1', weight: 0, reps: 0, isCompleted: false }]
-      }]);
+      setSessionExercises(prev => [...prev, ...newSessionExercises]);
+      
+      // Update the ref to track how many we have processed
+      processedCount.current = pendingExercises.length;
     }
   }, [pendingExercises]);
 
@@ -55,6 +53,7 @@ export default function ActiveWorkout() {
       id: Math.random().toString(36).substr(2, 9),
       weight: lastSet?.weight || 0,
       reps: lastSet?.reps || 0,
+      duration: lastSet?.duration || 0,
       isCompleted: false
     };
     
@@ -113,26 +112,54 @@ export default function ActiveWorkout() {
               
               <View style={styles.setLabels}>
                 <Text style={[styles.label, { width: 40 }]}>Set</Text>
-                <Text style={[styles.label, { flex: 1 }]}>Weight (kg)</Text>
-                <Text style={[styles.label, { flex: 1 }]}>Reps</Text>
+                <Text style={[styles.label, { flex: 1 }]}>
+                  {exerciseInfo?.type === 'cardio' ? 'Time (sec)' : 'Weight (kg)'}
+                </Text>
+                <Text style={[styles.label, { flex: 1 }]}>
+                  {exerciseInfo?.type === 'cardio' ? 'Reps' : 'Reps'}
+                </Text>
                 <View style={{ width: 40 }} />
               </View>
 
               {sessionEx.sets.map((set, setIdx) => (
                 <View key={set.id} style={styles.setRow}>
                   <Text style={styles.setText}>{setIdx + 1}</Text>
+                  
+                  {/* Weight / Duration Input */}
                   <TextInput
                     style={styles.setInput}
                     keyboardType="numeric"
-                    value={set.weight?.toString()}
-                    onChangeText={(val) => updateSet(exIdx, setIdx, 'weight', parseFloat(val) || 0)}
+                    placeholder="-"
+                    placeholderTextColor={Colors.textSecondary}
+                    value={
+                      exerciseInfo?.type === 'cardio'
+                        ? (set.duration ? set.duration.toString() : '')
+                        : (set.weight ? set.weight.toString() : '')
+                    }
+                    onChangeText={(val) => {
+                      const numVal = parseFloat(val);
+                      updateSet(
+                        exIdx, 
+                        setIdx, 
+                        exerciseInfo?.type === 'cardio' ? 'duration' : 'weight', 
+                        isNaN(numVal) ? 0 : numVal
+                      );
+                    }}
                   />
+                  
+                  {/* Reps Input */}
                   <TextInput
                     style={styles.setInput}
                     keyboardType="numeric"
-                    value={set.reps?.toString()}
-                    onChangeText={(val) => updateSet(exIdx, setIdx, 'reps', parseInt(val) || 0)}
+                    placeholder="-"
+                    placeholderTextColor={Colors.textSecondary}
+                    value={set.reps ? set.reps.toString() : ''}
+                    onChangeText={(val) => {
+                      const numVal = parseInt(val);
+                      updateSet(exIdx, setIdx, 'reps', isNaN(numVal) ? 0 : numVal);
+                    }}
                   />
+                  
                   <TouchableOpacity 
                     onPress={() => updateSet(exIdx, setIdx, 'isCompleted', !set.isCompleted)}
                     style={[styles.checkButton, set.isCompleted && styles.checkButtonActive]}
