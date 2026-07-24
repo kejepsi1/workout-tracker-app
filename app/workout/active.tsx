@@ -116,29 +116,74 @@ export default function ActiveWorkout() {
     setSessionExercises(updated);
   };
 
-  const handleFinish = () => {
-    Alert.alert("Finish Workout", "Are you sure you want to end this session?", [
-      { text: "Cancel", style: "cancel" },
-      { 
-        text: "Finish", 
-        style: "default",
-        onPress: () => {
-          // Clean up temporary UI properties like _isSuggested before saving
-          const cleanedExercises = sessionExercises.map(ex => ({
-            ...ex,
-            sets: ex.sets.map(({ _isSuggested, ...rest }) => rest)
-          }));
+const handleFinish = () => {
+    // Check to see if any invalid sets exist across all exercises
+    let hasInvalidSets = false;
 
-          saveSession({
-            id: Math.random().toString(36).substr(2, 9),
-            date: new Date().toISOString(),
-            duration: seconds,
-            exercises: cleanedExercises,
-          });
-          router.replace('/');
+    for (const ex of sessionExercises) {
+      const exerciseInfo = pendingExercises.find(e => e.id === ex.exerciseId);
+      const isCardio = exerciseInfo?.type === 'cardio';
+
+      for (const set of ex.sets) {
+        const mainVal = isCardio ? set.duration : set.weight;
+        // A set is invalid if BOTH reps and the primary metric are falsy/0
+        if ((!set.reps || set.reps === 0) && (!mainVal || mainVal === 0)) {
+          hasInvalidSets = true;
+          break;
         }
       }
-    ]);
+      if (hasInvalidSets) break;
+    }
+
+    // Shared logic to clean and save the session
+    const finalizeWorkout = () => {
+      const cleanedExercises = sessionExercises
+        .map(ex => {
+          const exerciseInfo = pendingExercises.find(e => e.id === ex.exerciseId);
+          const isCardio = exerciseInfo?.type === 'cardio';
+
+          // Filter out invalid sets and strip the temporary _isSuggested flag
+          const validSets = ex.sets
+            .filter(set => {
+              const mainVal = isCardio ? set.duration : set.weight;
+              return !((!set.reps || set.reps === 0) && (!mainVal || mainVal === 0));
+            })
+            .map(({ _isSuggested, ...rest }: any) => rest);
+
+          return { ...ex, sets: validSets };
+        })
+        // Filter out any exercises that ended up with 0 valid sets
+        .filter(ex => ex.sets.length > 0);
+
+      saveSession({
+        id: Math.random().toString(36).substr(2, 9),
+        date: new Date().toISOString(),
+        duration: seconds,
+        exercises: cleanedExercises,
+      });
+      router.replace('/');
+    };
+
+    // Trigger the appropriate alert based on the validation check
+    if (hasInvalidSets) {
+      Alert.alert(
+        "Missing Values",
+        "Some sets are missing values. Finish anyway? Empty sets will be discarded.",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Finish", style: "default", onPress: finalizeWorkout }
+        ]
+      );
+    } else {
+      Alert.alert(
+        "Finish Workout",
+        "Are you sure you want to end this session?",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Finish", style: "default", onPress: finalizeWorkout }
+        ]
+      );
+    }
   };
 
   return (
