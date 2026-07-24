@@ -7,29 +7,66 @@ import { useWorkout } from "../../hooks/use-workout";
 
 export default function ActiveWorkout() {
   const router = useRouter();
-  const { pendingExercises, saveSession, addPendingExercise } = useWorkout();
+  const { pendingExercises, saveSession, sessions } = useWorkout();
   
   const [seconds, setSeconds] = useState(0);
   const [sessionExercises, setSessionExercises] = useState<SessionExercise[]>([]);
   
-// Track how many exercises have been synced to avoid duplicates
+  // Helper to find historical sets for a given exercise index-by-index
+  const getSuggestedSet = (exerciseId: string, setIdx: number, currentSets: SetEntry[]) => {
+    // 1. Search workout history for the last occurrence of this exercise
+    for (const session of sessions) {
+      const pastExercise = session.exercises.find(e => e.exerciseId === exerciseId);
+      if (pastExercise && pastExercise.sets[setIdx]) {
+        return {
+          weight: pastExercise.sets[setIdx].weight || 0,
+          reps: pastExercise.sets[setIdx].reps || 0,
+          duration: pastExercise.sets[setIdx].duration || 0,
+          isSuggested: true,
+        };
+      }
+    }
+
+    // 2. Fallback: If no history exists, use the previous set in the current session
+    const prevSet = currentSets[setIdx - 1];
+    if (prevSet) {
+      return {
+        weight: prevSet.weight || 0,
+        reps: prevSet.reps || 0,
+        duration: prevSet.duration || 0,
+        isSuggested: true,
+      };
+    }
+
+    // 3. Absolute default
+    return { weight: 0, reps: 0, duration: 0, isSuggested: false };
+  };
+
   const processedCount = useRef(0);
 
-  // Sync new pending exercises added during workout or from initial load
+  // Sync initial and newly added pending exercises with historical suggestions
   useEffect(() => {
     if (pendingExercises.length > processedCount.current) {
-      // Find only the newly added exercises
       const newExercises = pendingExercises.slice(processedCount.current);
       
-      const newSessionExercises = newExercises.map(e => ({
-        id: Math.random().toString(36).substring(2, 9),
-        exerciseId: e.id,
-        sets: [{ id: '1', weight: 0, reps: 0, isCompleted: false }]
-      }));
+      const newSessionExercises = newExercises.map(e => {
+        const suggestion = getSuggestedSet(e.id, 0, []);
+        return {
+          id: Math.random().toString(36).substr(2, 9),
+          exerciseId: e.id,
+          sets: [{
+            id: '1',
+            weight: suggestion.weight,
+            reps: suggestion.reps,
+            duration: suggestion.duration,
+            isCompleted: false,
+            // Track if it's currently showing a suggestion value
+            _isSuggested: suggestion.isSuggested,
+          }]
+        };
+      });
 
       setSessionExercises(prev => [...prev, ...newSessionExercises]);
-      
-      // Update the ref to track how many we have processed
       processedCount.current = pendingExercises.length;
     }
   }, [pendingExercises]);
@@ -48,13 +85,19 @@ export default function ActiveWorkout() {
   };
 
   const addSet = (exerciseIndex: number) => {
-    const lastSet = sessionExercises[exerciseIndex].sets[sessionExercises[exerciseIndex].sets.length - 1];
-    const newSet: SetEntry = {
+    const currentSets = sessionExercises[exerciseIndex].sets;
+    const nextSetIndex = currentSets.length;
+    const exerciseId = sessionExercises[exerciseIndex].exerciseId;
+
+    const suggestion = getSuggestedSet(exerciseId, nextSetIndex, currentSets);
+
+    const newSet: SetEntry & { _isSuggested?: boolean } = {
       id: Math.random().toString(36).substr(2, 9),
-      weight: lastSet?.weight || 0,
-      reps: lastSet?.reps || 0,
-      duration: lastSet?.duration || 0,
-      isCompleted: false
+      weight: suggestion.weight,
+      reps: suggestion.reps,
+      duration: suggestion.duration,
+      isCompleted: false,
+      _isSuggested: suggestion.isSuggested,
     };
     
     const updated = [...sessionExercises];
@@ -66,7 +109,9 @@ export default function ActiveWorkout() {
     const updated = [...sessionExercises];
     updated[exerciseIndex].sets[setIndex] = {
       ...updated[exerciseIndex].sets[setIndex],
-      [field]: value
+      [field]: value,
+      // Once the user modifies weight, reps, or duration, it's no longer a pure suggestion
+      _isSuggested: false,
     };
     setSessionExercises(updated);
   };
@@ -78,11 +123,17 @@ export default function ActiveWorkout() {
         text: "Finish", 
         style: "default",
         onPress: () => {
+          // Clean up temporary UI properties like _isSuggested before saving
+          const cleanedExercises = sessionExercises.map(ex => ({
+            ...ex,
+            sets: ex.sets.map(({ _isSuggested, ...rest }) => rest)
+          }));
+
           saveSession({
             id: Math.random().toString(36).substr(2, 9),
             date: new Date().toISOString(),
             duration: seconds,
-            exercises: sessionExercises,
+            exercises: cleanedExercises,
           });
           router.replace('/');
         }
@@ -115,63 +166,63 @@ export default function ActiveWorkout() {
                 <Text style={[styles.label, { flex: 1 }]}>
                   {exerciseInfo?.type === 'cardio' ? 'Time (sec)' : 'Weight (kg)'}
                 </Text>
-                <Text style={[styles.label, { flex: 1 }]}>
-                  {exerciseInfo?.type === 'cardio' ? 'Reps' : 'Reps'}
-                </Text>
+                <Text style={[styles.label, { flex: 1 }]}>Reps</Text>
                 <View style={{ width: 40 }} />
               </View>
 
-              {sessionEx.sets.map((set, setIdx) => (
-                <View key={set.id} style={styles.setRow}>
-                  <Text style={styles.setText}>{setIdx + 1}</Text>
-                  
-                  {/* Weight / Duration Input */}
-                  <TextInput
-                    style={styles.setInput}
-                    keyboardType="numeric"
-                    placeholder="-"
-                    placeholderTextColor={Colors.textSecondary}
-                    value={
-                      exerciseInfo?.type === 'cardio'
-                        ? (set.duration ? set.duration.toString() : '')
-                        : (set.weight ? set.weight.toString() : '')
-                    }
-                    onChangeText={(val) => {
-                      const numVal = parseFloat(val);
-                      updateSet(
-                        exIdx, 
-                        setIdx, 
-                        exerciseInfo?.type === 'cardio' ? 'duration' : 'weight', 
-                        isNaN(numVal) ? 0 : numVal
-                      );
-                    }}
-                  />
-                  
-                  {/* Reps Input */}
-                  <TextInput
-                    style={styles.setInput}
-                    keyboardType="numeric"
-                    placeholder="-"
-                    placeholderTextColor={Colors.textSecondary}
-                    value={set.reps ? set.reps.toString() : ''}
-                    onChangeText={(val) => {
-                      const numVal = parseInt(val);
-                      updateSet(exIdx, setIdx, 'reps', isNaN(numVal) ? 0 : numVal);
-                    }}
-                  />
-                  
-                  <TouchableOpacity 
-                    onPress={() => updateSet(exIdx, setIdx, 'isCompleted', !set.isCompleted)}
-                    style={[styles.checkButton, set.isCompleted && styles.checkButtonActive]}
-                  >
-                    <Ionicons 
-                      name={set.isCompleted ? "checkmark-circle" : "ellipse-outline"} 
-                      size={24} 
-                      color={set.isCompleted ? Colors.primary : Colors.border} 
+              {sessionEx.sets.map((set: any, setIdx) => {
+                const isCardio = exerciseInfo?.type === 'cardio';
+                const mainVal = isCardio ? set.duration : set.weight;
+
+                return (
+                  <View key={set.id} style={styles.setRow}>
+                    <Text style={styles.setText}>{setIdx + 1}</Text>
+                    
+                    {/* Main Value Input (Weight / Duration) */}
+                    <TextInput
+                      style={[
+                        styles.setInput, 
+                        set._isSuggested && styles.suggestedInputText
+                      ]}
+                      keyboardType="numeric"
+                      placeholder="-"
+                      placeholderTextColor={Colors.textSecondary}
+                      value={mainVal ? mainVal.toString() : ''}
+                      onChangeText={(val) => {
+                        const numVal = parseFloat(val);
+                        updateSet(exIdx, setIdx, isCardio ? 'duration' : 'weight', isNaN(numVal) ? 0 : numVal);
+                      }}
                     />
-                  </TouchableOpacity>
-                </View>
-              ))}
+
+                    {/* Reps Input */}
+                    <TextInput
+                      style={[
+                        styles.setInput, 
+                        set._isSuggested && styles.suggestedInputText
+                      ]}
+                      keyboardType="numeric"
+                      placeholder="-"
+                      placeholderTextColor={Colors.textSecondary}
+                      value={set.reps ? set.reps.toString() : ''}
+                      onChangeText={(val) => {
+                        const numVal = parseInt(val);
+                        updateSet(exIdx, setIdx, 'reps', isNaN(numVal) ? 0 : numVal);
+                      }}
+                    />
+
+                    <TouchableOpacity 
+                      onPress={() => updateSet(exIdx, setIdx, 'isCompleted', !set.isCompleted)}
+                      style={styles.checkButton}
+                    >
+                      <Ionicons 
+                        name={set.isCompleted ? "checkmark-circle" : "ellipse-outline"} 
+                        size={24} 
+                        color={set.isCompleted ? Colors.primary : Colors.border} 
+                      />
+                    </TouchableOpacity>
+                  </View>
+                );
+              })}
 
               <TouchableOpacity style={styles.addSetButton} onPress={() => addSet(exIdx)}>
                 <Text style={styles.addSetText}>+ Add Set</Text>
@@ -269,12 +320,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     fontSize: 16,
   },
+  suggestedInputText: {
+    color: Colors.textSecondary, // Renders pre-filled suggestions in gray/light-gray
+  },
   checkButton: {
     width: 40,
     alignItems: 'center',
-  },
-  checkButtonActive: {
-    // optional styling for active state
   },
   addSetButton: {
     paddingVertical: 8,
