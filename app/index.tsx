@@ -2,6 +2,7 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from "react-nati
 import { Link, useRouter } from "expo-router";
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
 import { useWorkout } from "../hooks/use-workout";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function Index() {
   const router = useRouter();
@@ -65,14 +66,26 @@ export default function Index() {
             <Text style={styles.emptyText}>No recent workouts yet.</Text>
           </View>
         ) : (
-          sessions.map(session => (
-            <View key={session.id} style={styles.historyCard}>
-              <Text style={styles.historyDate}>{new Date(session.date).toLocaleDateString()}</Text>
-              <Text style={styles.historyName}>
-                {session.planId || 'Custom Session'}
-              </Text>
-            </View>
-          ))
+          sessions.map(session => {
+            const plan = plans.find(p => p.id === session.planId);
+            return (
+              <TouchableOpacity 
+                key={session.id} 
+                style={styles.historyCard}
+                onPress={() => router.push(`/workout/${session.id}`)}
+              >
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <View>
+                    <Text style={styles.historyDate}>{new Date(session.date).toLocaleDateString()}</Text>
+                    <Text style={styles.historyName}>
+                      {plan ? plan.name : 'Custom Session'}
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color={Colors.border} />
+                </View>
+              </TouchableOpacity>
+            );
+          })
         )}
       </View>
     </ScrollView>
