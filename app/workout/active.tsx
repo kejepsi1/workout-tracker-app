@@ -108,6 +108,23 @@ export default function ActiveWorkout() {
     ));
   };
 
+  const removeExercise = (exerciseIndex: number) => {
+    Alert.alert(
+      "Remove Exercise",
+      "Are you sure you want to remove this exercise and all its logged sets from the current workout?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Remove",
+          style: "destructive",
+          onPress: () => {
+            setSessionExercises(prev => prev.filter((_, i) => i !== exerciseIndex));
+          }
+        }
+      ]
+    );
+  };
+
   const updateSet = (exerciseIndex: number, setIndex: number, field: keyof SetEntry, value: any) => {
     setSessionExercises(prev => prev.map((ex, i) =>
       i === exerciseIndex ? {
@@ -210,7 +227,12 @@ const handleFinish = () => {
           const exerciseInfo = pendingExercises.find(e => e.id === sessionEx.exerciseId);
           return (
             <View key={sessionEx.id} style={styles.exerciseContainer}>
-              <Text style={styles.exerciseTitle}>{exerciseInfo?.name || 'Exercise'}</Text>
+              <View style={styles.exerciseHeader}>
+                <Text style={styles.exerciseTitle}>{exerciseInfo?.name || 'Exercise'}</Text>
+                <TouchableOpacity onPress={() => removeExercise(exIdx)}>
+                  <Ionicons name="trash-outline" size={20} color={Colors.error} />
+                </TouchableOpacity>
+              </View>
               
               <View style={styles.setLabels}>
                 <Text style={[styles.label, { width: 40 }]}>Set</Text>
@@ -334,11 +356,16 @@ const styles = StyleSheet.create({
   exerciseContainer: {
     marginBottom: Spacing.xl,
   },
+  exerciseHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
   exerciseTitle: {
     fontSize: 22,
     fontWeight: 'bold',
     color: Colors.text,
-    marginBottom: Spacing.md,
   },
   setLabels: {
     flexDirection: 'row',
