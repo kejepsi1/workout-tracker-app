@@ -1,9 +1,9 @@
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView } from "react-native";
-import { useState } from "react";
-import { useRouter } from "expo-router";
-import { Colors, Spacing, BorderRadius } from "../../constants/theme";
-import { useWorkout } from "../../hooks/use-workout";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { BorderRadius, Colors, Spacing } from "../../constants/theme";
+import { useWorkout } from "../../hooks/use-workout";
 
 export default function CreatePlan() {
   const router = useRouter();

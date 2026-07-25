@@ -5,12 +5,15 @@ import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View 
 import { BorderRadius, Colors, SessionExercise, SetEntry, Spacing } from "../../constants/theme";
 import { useWorkout } from "../../hooks/use-workout";
 
+type ActiveSetEntry = SetEntry & { _isSuggested?: boolean };
+type ActiveSessionExercise = Omit<SessionExercise, 'sets'> & { sets: ActiveSetEntry[] };
+
 export default function ActiveWorkout() {
   const router = useRouter();
   const { pendingExercises, saveSession, sessions } = useWorkout();
   
   const [seconds, setSeconds] = useState(0);
-  const [sessionExercises, setSessionExercises] = useState<SessionExercise[]>([]);
+  const [sessionExercises, setSessionExercises] = useState<ActiveSessionExercise[]>([]);
   
   // Helper to find historical sets for a given exercise index-by-index
   const getSuggestedSet = (exerciseId: string, setIdx: number, currentSets: SetEntry[]) => {
@@ -91,7 +94,7 @@ export default function ActiveWorkout() {
 
     const suggestion = getSuggestedSet(exerciseId, nextSetIndex, currentSets);
 
-    const newSet: SetEntry & { _isSuggested?: boolean } = {
+    const newSet: ActiveSetEntry = {
       id: Math.random().toString(36).substr(2, 9),
       weight: suggestion.weight,
       reps: suggestion.reps,
