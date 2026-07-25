@@ -56,7 +56,7 @@ export default function CreatePlan() {
                 <Text style={styles.exerciseMuscle}>{exercise.primaryMuscle}</Text>
               </View>
               <TouchableOpacity 
-                onPress={() => removePendingExercise(exercise.id)}
+                onPress={() => removePendingExercise(index)}
                 style={styles.removeButton}
               >
                 <Ionicons name="close-circle" size={24} color={Colors.error} />

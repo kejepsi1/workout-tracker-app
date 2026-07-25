@@ -17,7 +17,7 @@ interface WorkoutContextType {
   addPlan: (plan: TrainingPlan) => void;
   saveSession: (session: Omit<WorkoutSession, 'planId'>) => void;
   addPendingExercise: (exercise: Exercise) => void;
-  removePendingExercise: (id: string) => void;
+  removePendingExercise: (index: number) => void;
   clearPending: () => void;
   setPendingFromPlan: (plan: TrainingPlan) => void;
   deleteSession: (id: string) => void;
@@ -30,6 +30,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [pendingExercises, setPendingExercises] = useState<Exercise[]>([]);
   const [activePlanId, setActivePlanId] = useState<string | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // Load data on mount
   useEffect(() => {
@@ -44,6 +45,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
         if (storedSessions) setSessions(JSON.parse(storedSessions));
       } catch (e) {
         console.error('Failed to load data', e);
+      } finally {
+        setIsLoaded(true);
       }
     };
     loadData();
@@ -51,17 +54,17 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
 
   // Save plans when they change
   useEffect(() => {
-    if (plans.length > 0) {
+    if (isLoaded) {
       AsyncStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
     }
-  }, [plans]);
+  }, [isLoaded, plans]);
 
   // Save sessions when they change
   useEffect(() => {
-    if (sessions.length > 0) {
+    if (isLoaded) {
       AsyncStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
     }
-  }, [sessions]);
+  }, [isLoaded, sessions]);
 
   const addPlan = useCallback((plan: TrainingPlan) => {
     setPlans(prev => [...prev, plan]);
@@ -87,14 +90,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     setPendingExercises(prev => [...prev, exercise]);
   }, []);
 
-  const removePendingExercise = useCallback((id: string) => {
-    setPendingExercises(prev => {
-      const index = prev.findIndex(e => e.id === id);
-      if (index === -1) return prev;
-      const updated = [...prev];
-      updated.splice(index, 1);
-      return updated;
-    });
+  const removePendingExercise = useCallback((index: number) => {
+    setPendingExercises(prev => prev.filter((_, i) => i !== index));
   }, []);
 
   const clearPending = useCallback(() => {

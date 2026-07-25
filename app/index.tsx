@@ -1,5 +1,6 @@
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
-import { Link, useRouter } from "expo-router";
+import { Link, useFocusEffect, useRouter } from "expo-router";
+import { useCallback } from "react";
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
 import { useWorkout } from "../hooks/use-workout";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,6 +8,12 @@ import { Ionicons } from "@expo/vector-icons";
 export default function Index() {
   const router = useRouter();
   const { plans, sessions, clearPending, setPendingFromPlan } = useWorkout();
+
+  useFocusEffect(
+    useCallback(() => {
+      clearPending();
+    }, [clearPending])
+  );
 
   const startCustomWorkout = () => {
     clearPending();

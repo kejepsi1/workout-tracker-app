@@ -103,20 +103,23 @@ export default function ActiveWorkout() {
       _isSuggested: suggestion.isSuggested,
     };
     
-    const updated = [...sessionExercises];
-    updated[exerciseIndex].sets.push(newSet);
-    setSessionExercises(updated);
+    setSessionExercises(prev => prev.map((ex, i) =>
+      i === exerciseIndex ? { ...ex, sets: [...ex.sets, newSet] } : ex
+    ));
   };
 
   const updateSet = (exerciseIndex: number, setIndex: number, field: keyof SetEntry, value: any) => {
-    const updated = [...sessionExercises];
-    updated[exerciseIndex].sets[setIndex] = {
-      ...updated[exerciseIndex].sets[setIndex],
-      [field]: value,
-      // Once the user modifies weight, reps, or duration, it's no longer a pure suggestion
-      _isSuggested: false,
-    };
-    setSessionExercises(updated);
+    setSessionExercises(prev => prev.map((ex, i) =>
+      i === exerciseIndex ? {
+        ...ex,
+        sets: ex.sets.map((set, sIdx) => sIdx === setIndex ? {
+          ...set,
+          [field]: value,
+          // Once the user modifies weight, reps, or duration, it's no longer a pure suggestion
+          _isSuggested: false,
+        } : set),
+      } : ex
+    ));
   };
 
 const handleFinish = () => {
