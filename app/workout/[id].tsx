@@ -47,7 +47,7 @@ export default function WorkoutDetail() {
           style: "destructive", // Renders red on iOS
           onPress: () => {
             deleteSession(session.id);
-            router.replace('/'); // Send user back to the home screen
+            router.back(); // Pop back to the existing Home screen (replace('/') was pushing a duplicate)
           } 
         }
       ]

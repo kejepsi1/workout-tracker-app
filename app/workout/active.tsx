@@ -51,17 +51,20 @@ export default function ActiveWorkout() {
     return { weight: 0, reps: 0, duration: 0, isSuggested: false };
   };
 
-  // Check if activeWorkout is null and initialize it if so
+  // Initialize a new active workout once when this screen mounts, if one doesn't
+  // already exist. This uses the functional setState form + an empty dependency
+  // array so it runs exactly once on mount and never re-fires just because
+  // Finish/Discard set activeWorkout to null on the way out (which previously
+  // caused a brand-new empty workout to be silently recreated behind them).
   useEffect(() => {
-    if (!activeWorkout) {
-      setActiveWorkout({
-        id: Math.random().toString(36).substring(2, 9),
-        startTime: Date.now(),
-        planId: activePlanId || undefined,
-        exercises: [],
-      });
-    }
-  }, [activeWorkout, activePlanId, setActiveWorkout]);
+    setActiveWorkout(prev => prev ?? {
+      id: Math.random().toString(36).substring(2, 9),
+      startTime: Date.now(),
+      planId: activePlanId || undefined,
+      exercises: [],
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Sync initial and newly added pending exercises with historical suggestions
   useEffect(() => {
@@ -182,7 +185,36 @@ export default function ActiveWorkout() {
     });
   };
 
+  // A set only counts as "logged" if it has real values AND isn't just an
+  // untouched historical suggestion sitting there unconfirmed.
+  const isSetEmpty = (set: any, isCardio: boolean) => {
+    const mainVal = isCardio ? set.duration : set.weight;
+    return (!set.reps || set.reps === 0) && (!mainVal || mainVal === 0);
+  };
+  const isUntouchedSuggestion = (set: any) => !!set._isSuggested && !set.isCompleted;
+
   const handleFinish = () => {
+    // Nothing logged at all - treat this the same as discarding rather than
+    // silently saving an empty session to history.
+    if (sessionExercises.length === 0) {
+      Alert.alert(
+        "No Exercises Logged",
+        "You haven't added any exercises yet. Discard this workout?",
+        [
+          { text: "Keep Going", style: "cancel" },
+          {
+            text: "Discard",
+            style: "destructive",
+            onPress: () => {
+              setActiveWorkout(null);
+              router.back();
+            }
+          }
+        ]
+      );
+      return;
+    }
+
     // Check to see if any invalid sets exist across all exercises
     let hasInvalidSets = false;
 
@@ -191,9 +223,7 @@ export default function ActiveWorkout() {
       const isCardio = exerciseInfo?.type === 'cardio';
 
       for (const set of ex.sets) {
-        const mainVal = isCardio ? set.duration : set.weight;
-        // A set is invalid if BOTH reps and the primary metric are falsy/0
-        if ((!set.reps || set.reps === 0) && (!mainVal || mainVal === 0)) {
+        if (isSetEmpty(set, isCardio) || isUntouchedSuggestion(set)) {
           hasInvalidSets = true;
           break;
         }
@@ -208,18 +238,35 @@ export default function ActiveWorkout() {
           const exerciseInfo = exercises.find(e => e.id === ex.exerciseId);
           const isCardio = exerciseInfo?.type === 'cardio';
 
-          // Filter out invalid sets and strip the temporary _isSuggested flag
+          // Filter out invalid/untouched sets and strip the temporary _isSuggested flag
           const validSets = ex.sets
-            .filter(set => {
-              const mainVal = isCardio ? set.duration : set.weight;
-              return !((!set.reps || set.reps === 0) && (!mainVal || mainVal === 0));
-            })
+            .filter(set => !isSetEmpty(set, isCardio) && !isUntouchedSuggestion(set))
             .map(({ _isSuggested, ...rest }: any) => rest);
 
           return { ...ex, sets: validSets };
         })
         // Filter out any exercises that ended up with 0 valid sets
         .filter(ex => ex.sets.length > 0);
+
+      // Even though sessionExercises wasn't empty going in, every set could have
+      // been empty/untouched and gotten filtered out above - let the user know
+      // nothing was saved instead of silently discarding.
+      if (cleanedExercises.length === 0) {
+        Alert.alert(
+          "Workout Discarded",
+          "No sets were logged, so this workout wasn't added to your history.",
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                setActiveWorkout(null);
+                router.back();
+              }
+            }
+          ]
+        );
+        return;
+      }
 
       saveSession({
         id: Math.random().toString(36).substring(2, 9),
@@ -228,7 +275,7 @@ export default function ActiveWorkout() {
         exercises: cleanedExercises,
       });
       setActiveWorkout(null);
-      router.replace('/');
+      router.back();
     };
 
     // Trigger the appropriate alert based on the validation check
@@ -264,7 +311,7 @@ export default function ActiveWorkout() {
           style: "destructive",
           onPress: () => {
             setActiveWorkout(null);
-            router.replace('/');
+            router.back();
           }
         }
       ]
@@ -332,7 +379,7 @@ export default function ActiveWorkout() {
                       keyboardType="numeric"
                       placeholder="-"
                       placeholderTextColor={Colors.textSecondary}
-                      value={mainVal ? mainVal.toString() : ''}
+                      value={mainVal !== undefined && mainVal !== null ? mainVal.toString() : ''}
                       onChangeText={(val) => {
                         const numVal = parseFloat(val);
                         updateSet(exIdx, setIdx, isCardio ? 'duration' : 'weight', isNaN(numVal) ? 0 : numVal);
@@ -348,7 +395,7 @@ export default function ActiveWorkout() {
                       keyboardType="numeric"
                       placeholder="-"
                       placeholderTextColor={Colors.textSecondary}
-                      value={set.reps ? set.reps.toString() : ''}
+                      value={set.reps !== undefined && set.reps !== null ? set.reps.toString() : ''}
                       onChangeText={(val) => {
                         const numVal = parseInt(val);
                         updateSet(exIdx, setIdx, 'reps', isNaN(numVal) ? 0 : numVal);
