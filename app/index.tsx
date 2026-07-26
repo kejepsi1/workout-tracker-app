@@ -1,9 +1,9 @@
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { Link, useFocusEffect, useRouter } from "expo-router";
 import { useCallback } from "react";
-import { Colors, Spacing, BorderRadius } from "../constants/theme";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { BorderRadius, Colors, Spacing } from "../constants/theme";
 import { useWorkout } from "../hooks/use-workout";
-import { Ionicons } from "@expo/vector-icons";
 
 export default function Index() {
   const router = useRouter();
@@ -76,7 +76,12 @@ export default function Index() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>History</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>History</Text>
+          <TouchableOpacity onPress={() => router.push('/history')}>
+            <Text style={styles.linkText}>View All Analytics</Text>
+          </TouchableOpacity>
+        </View>
         {sessions.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyText}>No recent workouts yet.</Text>
