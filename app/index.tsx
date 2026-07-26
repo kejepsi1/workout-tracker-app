@@ -7,7 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 export default function Index() {
   const router = useRouter();
-  const { plans, sessions, clearPending, setPendingFromPlan } = useWorkout();
+  const { plans, sessions, clearPending, setPendingFromPlan, activeWorkout } = useWorkout();
 
   useFocusEffect(
     useCallback(() => {
@@ -31,12 +31,21 @@ export default function Index() {
         <Text style={styles.title}>Summary</Text>
       </View>
 
-      <TouchableOpacity 
-        style={styles.mainAction}
-        onPress={startCustomWorkout}
-      >
-        <Text style={styles.mainActionText}>Start Empty Workout</Text>
-      </TouchableOpacity>
+      {activeWorkout ? (
+        <TouchableOpacity 
+          style={styles.resumeAction}
+          onPress={() => router.push('/workout/active')}
+        >
+          <Text style={styles.resumeActionText}>Resume Active Workout</Text>
+        </TouchableOpacity>
+      ) : (
+        <TouchableOpacity 
+          style={styles.mainAction}
+          onPress={startCustomWorkout}
+        >
+          <Text style={styles.mainActionText}>Start Empty Workout</Text>
+        </TouchableOpacity>
+      )}
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
@@ -123,6 +132,18 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   mainActionText: {
+    color: Colors.background,
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  resumeAction: {
+    backgroundColor: Colors.success,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    alignItems: 'center',
+    marginBottom: Spacing.xl,
+  },
+  resumeActionText: {
     color: Colors.background,
     fontSize: 18,
     fontWeight: 'bold',

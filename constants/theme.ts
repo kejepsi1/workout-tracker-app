@@ -65,3 +65,14 @@ export interface WorkoutSession {
   planId?: string;
   exercises: SessionExercise[];
 }
+
+export type ActiveSetEntry = SetEntry & { _isSuggested?: boolean };
+
+export type ActiveSessionExercise = Omit<SessionExercise, 'sets'> & { sets: ActiveSetEntry[] };
+
+export interface ActiveWorkoutState {
+  id: string;
+  startTime: number;
+  planId?: string;
+  exercises: ActiveSessionExercise[];
+}

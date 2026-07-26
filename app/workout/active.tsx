@@ -1,19 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { BorderRadius, Colors, SessionExercise, SetEntry, Spacing } from "../../constants/theme";
+import { ActiveSetEntry, BorderRadius, Colors, SetEntry, Spacing } from "../../constants/theme";
 import { useWorkout } from "../../hooks/use-workout";
-
-type ActiveSetEntry = SetEntry & { _isSuggested?: boolean };
-type ActiveSessionExercise = Omit<SessionExercise, 'sets'> & { sets: ActiveSetEntry[] };
 
 export default function ActiveWorkout() {
   const router = useRouter();
-  const { pendingExercises, saveSession, sessions } = useWorkout();
+  const {
+    pendingExercises,
+    saveSession,
+    sessions,
+    activeWorkout,
+    setActiveWorkout,
+    activePlanId,
+    clearPending,
+    exercises
+  } = useWorkout();
   
-  const [seconds, setSeconds] = useState(0);
-  const [sessionExercises, setSessionExercises] = useState<ActiveSessionExercise[]>([]);
+  const [elapsed, setElapsed] = useState(0);
+  const sessionExercises = activeWorkout?.exercises || [];
   
   // Helper to find historical sets for a given exercise index-by-index
   const getSuggestedSet = (exerciseId: string, setIdx: number, currentSets: SetEntry[]) => {
@@ -45,17 +51,25 @@ export default function ActiveWorkout() {
     return { weight: 0, reps: 0, duration: 0, isSuggested: false };
   };
 
-  const processedCount = useRef(0);
+  // Check if activeWorkout is null and initialize it if so
+  useEffect(() => {
+    if (!activeWorkout) {
+      setActiveWorkout({
+        id: Math.random().toString(36).substring(2, 9),
+        startTime: Date.now(),
+        planId: activePlanId || undefined,
+        exercises: [],
+      });
+    }
+  }, [activeWorkout, activePlanId, setActiveWorkout]);
 
   // Sync initial and newly added pending exercises with historical suggestions
   useEffect(() => {
-    if (pendingExercises.length > processedCount.current) {
-      const newExercises = pendingExercises.slice(processedCount.current);
-      
-      const newSessionExercises = newExercises.map(e => {
+    if (pendingExercises.length > 0 && activeWorkout) {
+      const newSessionExercises = pendingExercises.map(e => {
         const suggestion = getSuggestedSet(e.id, 0, []);
         return {
-          id: Math.random().toString(36).substr(2, 9),
+          id: Math.random().toString(36).substring(2, 9),
           exerciseId: e.id,
           sets: [{
             id: '1',
@@ -69,16 +83,26 @@ export default function ActiveWorkout() {
         };
       });
 
-      setSessionExercises(prev => [...prev, ...newSessionExercises]);
-      processedCount.current = pendingExercises.length;
+      setActiveWorkout(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          exercises: [...prev.exercises, ...newSessionExercises],
+        };
+      });
+      clearPending();
     }
-  }, [pendingExercises]);
+  }, [pendingExercises, activeWorkout, clearPending]);
 
-  // Timer
+  // Timer: Calculate elapsed seconds inside the interval
   useEffect(() => {
-    const interval = setInterval(() => setSeconds(s => s + 1), 1000);
+    if (!activeWorkout) return;
+    setElapsed(Math.floor((Date.now() - activeWorkout.startTime) / 1000));
+    const interval = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - activeWorkout.startTime) / 1000));
+    }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [activeWorkout?.startTime]);
 
   const formatTime = (totalSeconds: number) => {
     const hrs = Math.floor(totalSeconds / 3600);
@@ -88,6 +112,7 @@ export default function ActiveWorkout() {
   };
 
   const addSet = (exerciseIndex: number) => {
+    if (!activeWorkout) return;
     const currentSets = sessionExercises[exerciseIndex].sets;
     const nextSetIndex = currentSets.length;
     const exerciseId = sessionExercises[exerciseIndex].exerciseId;
@@ -95,7 +120,7 @@ export default function ActiveWorkout() {
     const suggestion = getSuggestedSet(exerciseId, nextSetIndex, currentSets);
 
     const newSet: ActiveSetEntry = {
-      id: Math.random().toString(36).substr(2, 9),
+      id: Math.random().toString(36).substring(2, 9),
       weight: suggestion.weight,
       reps: suggestion.reps,
       duration: suggestion.duration,
@@ -103,9 +128,15 @@ export default function ActiveWorkout() {
       _isSuggested: suggestion.isSuggested,
     };
     
-    setSessionExercises(prev => prev.map((ex, i) =>
-      i === exerciseIndex ? { ...ex, sets: [...ex.sets, newSet] } : ex
-    ));
+    setActiveWorkout(prev => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        exercises: prev.exercises.map((ex, i) =>
+          i === exerciseIndex ? { ...ex, sets: [...ex.sets, newSet] } : ex
+        ),
+      };
+    });
   };
 
   const removeExercise = (exerciseIndex: number) => {
@@ -118,7 +149,13 @@ export default function ActiveWorkout() {
           text: "Remove",
           style: "destructive",
           onPress: () => {
-            setSessionExercises(prev => prev.filter((_, i) => i !== exerciseIndex));
+            setActiveWorkout(prev => {
+              if (!prev) return prev;
+              return {
+                ...prev,
+                exercises: prev.exercises.filter((_, i) => i !== exerciseIndex),
+              };
+            });
           }
         }
       ]
@@ -126,25 +163,31 @@ export default function ActiveWorkout() {
   };
 
   const updateSet = (exerciseIndex: number, setIndex: number, field: keyof SetEntry, value: any) => {
-    setSessionExercises(prev => prev.map((ex, i) =>
-      i === exerciseIndex ? {
-        ...ex,
-        sets: ex.sets.map((set, sIdx) => sIdx === setIndex ? {
-          ...set,
-          [field]: value,
-          // Once the user modifies weight, reps, or duration, it's no longer a pure suggestion
-          _isSuggested: false,
-        } : set),
-      } : ex
-    ));
+    setActiveWorkout(prev => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        exercises: prev.exercises.map((ex, i) =>
+          i === exerciseIndex ? {
+            ...ex,
+            sets: ex.sets.map((set, sIdx) => sIdx === setIndex ? {
+              ...set,
+              [field]: value,
+              // Once the user modifies weight, reps, or duration, it's no longer a pure suggestion
+              _isSuggested: false,
+            } : set),
+          } : ex
+        ),
+      };
+    });
   };
 
-const handleFinish = () => {
+  const handleFinish = () => {
     // Check to see if any invalid sets exist across all exercises
     let hasInvalidSets = false;
 
     for (const ex of sessionExercises) {
-      const exerciseInfo = pendingExercises.find(e => e.id === ex.exerciseId);
+      const exerciseInfo = exercises.find(e => e.id === ex.exerciseId);
       const isCardio = exerciseInfo?.type === 'cardio';
 
       for (const set of ex.sets) {
@@ -162,7 +205,7 @@ const handleFinish = () => {
     const finalizeWorkout = () => {
       const cleanedExercises = sessionExercises
         .map(ex => {
-          const exerciseInfo = pendingExercises.find(e => e.id === ex.exerciseId);
+          const exerciseInfo = exercises.find(e => e.id === ex.exerciseId);
           const isCardio = exerciseInfo?.type === 'cardio';
 
           // Filter out invalid sets and strip the temporary _isSuggested flag
@@ -179,11 +222,12 @@ const handleFinish = () => {
         .filter(ex => ex.sets.length > 0);
 
       saveSession({
-        id: Math.random().toString(36).substr(2, 9),
+        id: Math.random().toString(36).substring(2, 9),
         date: new Date().toISOString(),
-        duration: seconds,
+        duration: elapsed,
         exercises: cleanedExercises,
       });
+      setActiveWorkout(null);
       router.replace('/');
     };
 
@@ -209,22 +253,50 @@ const handleFinish = () => {
     }
   };
 
+  const handleDiscard = () => {
+    Alert.alert(
+      "Discard Workout",
+      "Are you sure you want to discard this active workout? All progress will be lost.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Discard",
+          style: "destructive",
+          onPress: () => {
+            setActiveWorkout(null);
+            router.replace('/');
+          }
+        }
+      ]
+    );
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.timer}>{formatTime(seconds)}</Text>
-          <Text style={styles.status}>Workout in progress</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md }}>
+          <TouchableOpacity onPress={() => router.back()}>
+            <Ionicons name="chevron-down" size={28} color={Colors.primary} />
+          </TouchableOpacity>
+          <View>
+            <Text style={styles.timer}>{formatTime(elapsed)}</Text>
+            <Text style={styles.status}>Workout in progress</Text>
+          </View>
         </View>
-        <TouchableOpacity style={styles.finishButton} onPress={handleFinish}>
-          <Text style={styles.finishButtonText}>Finish</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+          <TouchableOpacity style={styles.discardButton} onPress={handleDiscard}>
+            <Text style={styles.discardButtonText}>Discard</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.finishButton} onPress={handleFinish}>
+            <Text style={styles.finishButtonText}>Finish</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {sessionExercises.map((sessionEx, exIdx) => {
-          const exerciseInfo = pendingExercises.find(e => e.id === sessionEx.exerciseId);
+          const exerciseInfo = exercises.find(e => e.id === sessionEx.exerciseId);
           return (
             <View key={sessionEx.id} style={styles.exerciseContainer}>
               <View style={styles.exerciseHeader}>
@@ -347,6 +419,18 @@ const styles = StyleSheet.create({
   },
   finishButtonText: {
     color: Colors.background,
+    fontWeight: 'bold',
+  },
+  discardButton: {
+    backgroundColor: 'transparent',
+    borderColor: Colors.error,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: 20,
+  },
+  discardButtonText: {
+    color: Colors.error,
     fontWeight: 'bold',
   },
   scrollContent: {

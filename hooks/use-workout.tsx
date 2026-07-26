@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
-import { Exercise, TrainingPlan, WorkoutSession } from '../constants/theme';
+import { ActiveWorkoutState, Exercise, TrainingPlan, WorkoutSession } from '../constants/theme';
 import { EXERCISE_LIBRARY } from './use-workout-store';
 
 const STORAGE_KEYS = {
@@ -14,6 +14,8 @@ interface WorkoutContextType {
   sessions: WorkoutSession[];
   pendingExercises: Exercise[];
   activePlanId: string | null;
+  activeWorkout: ActiveWorkoutState | null;
+  setActiveWorkout: React.Dispatch<React.SetStateAction<ActiveWorkoutState | null>>;
   addPlan: (plan: TrainingPlan) => void;
   saveSession: (session: Omit<WorkoutSession, 'planId'>) => void;
   addPendingExercise: (exercise: Exercise) => void;
@@ -30,6 +32,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [pendingExercises, setPendingExercises] = useState<Exercise[]>([]);
   const [activePlanId, setActivePlanId] = useState<string | null>(null);
+  const [activeWorkout, setActiveWorkout] = useState<ActiveWorkoutState | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
   // Load data on mount
@@ -114,6 +117,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
       sessions,
       pendingExercises,
       activePlanId,
+      activeWorkout,
+      setActiveWorkout,
       addPlan,
       saveSession,
       deleteSession,
