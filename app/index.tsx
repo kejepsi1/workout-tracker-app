@@ -25,6 +25,9 @@ export default function Index() {
     router.push('/workout/active');
   };
 
+  // sessions is already newest-first (saveSession prepends), so no re-sort needed here
+  const recentSessions = sessions.slice(0, 5);
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
@@ -87,7 +90,7 @@ export default function Index() {
             <Text style={styles.emptyText}>No recent workouts yet.</Text>
           </View>
         ) : (
-          sessions.map(session => {
+          recentSessions.map(session => {
             const plan = plans.find(p => p.id === session.planId);
             return (
               <TouchableOpacity 
