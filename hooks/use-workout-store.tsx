@@ -1,60 +1,68 @@
-import { Exercise } from '../constants/theme';
+import { Exercise, ExerciseType } from '../constants/theme';
+// @ts-ignore - resolveJsonModule is enabled via expo/tsconfig.base, but if your
+// editor complains, add `"resolveJsonModule": true` to tsconfig.json explicitly.
+import rawExercises from '../constants/exercise-library.json';
 
-export const EXERCISE_LIBRARY: Exercise[] = [
-  {
-    id: '1',
-    name: 'Power Cleans',
-    type: 'strength',
-    icon: 'barbell-outline',
-    primaryMuscle: 'Full Body',
-    secondaryMuscles: ['Glutes', 'Hamstrings', 'Traps', 'Core']
-  },
-  {
-    id: '2',
-    name: 'Back Squats',
-    type: 'strength',
-    icon: 'barbell-outline',
-    primaryMuscle: 'Quadriceps',
-    secondaryMuscles: ['Glutes', 'Hamstrings', 'Core']
-  },
-  {
-    id: '3',
-    name: 'Romanian Deadlifts',
-    type: 'strength',
-    icon: 'barbell-outline',
-    primaryMuscle: 'Hamstrings',
-    secondaryMuscles: ['Glutes', 'Lower Back']
-  },
-  {
-    id: '4',
-    name: 'Curl-up (McGill)',
-    type: 'cardio',
-    icon: 'body-outline',
-    primaryMuscle: 'Core',
-    secondaryMuscles: ['Abs']
-  },
-  {
-    id: '5',
-    name: 'Side Plank (McGill)',
-    type: 'cardio',
-    icon: 'body-outline',
-    primaryMuscle: 'Core',
-    secondaryMuscles: ['Obliques']
-  },
-  {
-    id: '6',
-    name: 'Bird Dog (McGill)',
-    type: 'cardio',
-    icon: 'body-outline',
-    primaryMuscle: 'Core',
-    secondaryMuscles: ['Lower Back', 'Glutes']
-  },
-  {
-    id: '7',
-    name: 'L-Sit Hold',
-    type: 'cardio',
-    icon: 'body-outline',
-    primaryMuscle: 'Abs',
-    secondaryMuscles: ['Hip Flexors', 'Shoulders']
-  }
-];
+// Shape of each entry in exercise-library.json (the public "free-exercise-db"
+// style dataset), as distinct from this app's internal Exercise interface.
+interface RawExercise {
+  id: string;
+  name: string;
+  force?: string | null;
+  level?: string;
+  mechanic?: string | null;
+  equipment?: string | null;
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
+  instructions: string[];
+  category: string;
+  images: string[];
+}
+
+// The dataset has no icon field, so derive a reasonable Ionicons name from
+// equipment. `icon` isn't currently rendered anywhere in the app - this is
+// just here so the field is populated and ready if a UI is built for it later.
+const EQUIPMENT_ICON_MAP: Record<string, string> = {
+  barbell: 'barbell-outline',
+  dumbbell: 'barbell-outline',
+  'e-z curl bar': 'barbell-outline',
+  'body only': 'body-outline',
+  machine: 'cog-outline',
+  cable: 'fitness-outline',
+  kettlebells: 'fitness-outline',
+  bands: 'fitness-outline',
+  'medicine ball': 'fitness-outline',
+  'exercise ball': 'fitness-outline',
+  'foam roll': 'fitness-outline',
+  other: 'fitness-outline',
+};
+const DEFAULT_ICON = 'fitness-outline';
+
+// ExerciseType is only 'strength' | 'cardio', but the dataset's `category`
+// has more values (stretching, powerlifting, olympic weightlifting, strongman,
+// plyometrics, etc). Only an exact "cardio" category maps to cardio; every
+// other category collapses to 'strength'. Adjust here if you want different
+// grouping (e.g. treating stretching separately would require widening
+// ExerciseType in constants/theme.ts first).
+function mapType(category: string): ExerciseType {
+  return category?.toLowerCase() === 'cardio' ? 'cardio' : 'strength';
+}
+
+function mapIcon(equipment?: string | null): string {
+  if (!equipment) return DEFAULT_ICON;
+  return EQUIPMENT_ICON_MAP[equipment.toLowerCase()] ?? DEFAULT_ICON;
+}
+
+function mapExercise(raw: RawExercise): Exercise {
+  return {
+    id: raw.id,
+    name: raw.name,
+    type: mapType(raw.category),
+    icon: mapIcon(raw.equipment),
+    // Interface only supports a single primary muscle - first entry wins.
+    primaryMuscle: raw.primaryMuscles?.[0] ?? 'Other',
+    secondaryMuscles: raw.secondaryMuscles ?? [],
+  };
+}
+
+export const EXERCISE_LIBRARY: Exercise[] = (rawExercises as RawExercise[]).map(mapExercise);
