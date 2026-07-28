@@ -62,6 +62,7 @@ function mapExercise(raw: RawExercise): Exercise {
     // Interface only supports a single primary muscle - first entry wins.
     primaryMuscle: raw.primaryMuscles?.[0] ?? 'Other',
     secondaryMuscles: raw.secondaryMuscles ?? [],
+    instructions: raw.instructions ?? [],
   };
 }
 

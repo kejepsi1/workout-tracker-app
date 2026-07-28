@@ -32,6 +32,9 @@ export default function Index() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <Text style={styles.title}>Summary</Text>
+        <TouchableOpacity onPress={() => router.push('/exercises')}>
+          <Text style={styles.linkText}>Exercise Library</Text>
+        </TouchableOpacity>
       </View>
 
       {activeWorkout ? (
@@ -125,6 +128,9 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
   },
   header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: Spacing.lg,
   },
   title: {

@@ -35,6 +35,7 @@ export interface Exercise {
   icon: string;
   primaryMuscle: string;
   secondaryMuscles: string[];
+  instructions: string[]; // step-by-step description, sourced from exercise-library.json
 }
 
 export interface SetEntry {

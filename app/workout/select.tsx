@@ -1,9 +1,10 @@
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, TextInput } from "react-native";
-import { useState, useMemo } from "react";
-import { useRouter } from "expo-router";
-import { Colors, Spacing, BorderRadius, Exercise } from "../../constants/theme";
-import { useWorkout } from "../../hooks/use-workout";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ExerciseListItem } from "../../components/ExerciseListItem";
+import { BorderRadius, Colors, Exercise, Spacing } from "../../constants/theme";
+import { useWorkout } from "../../hooks/use-workout";
 
 export default function ExerciseSelect() {
   const router = useRouter();
@@ -70,21 +71,7 @@ export default function ExerciseSelect() {
         data={filteredExercises}
         keyExtractor={item => item.id}
         renderItem={({ item }) => (
-          <TouchableOpacity 
-            style={styles.exerciseItem}
-            onPress={() => handleSelect(item)}
-          >
-            <View style={styles.exerciseInfo}>
-              <Text style={styles.exerciseName}>{item.name}</Text>
-              <View style={styles.muscleTags}>
-                <Text style={styles.primaryMuscle}>{item.primaryMuscle}</Text>
-                {item.secondaryMuscles.map(m => (
-                  <Text key={m} style={styles.secondaryMuscle}>{m}</Text>
-                ))}
-              </View>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={Colors.border} />
-          </TouchableOpacity>
+          <ExerciseListItem exercise={item} onPress={() => handleSelect(item)} />
         )}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />
@@ -140,37 +127,6 @@ const styles = StyleSheet.create({
   },
   filterTextActive: {
     color: Colors.background,
-  },
-  exerciseItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: Spacing.md,
-    backgroundColor: Colors.background,
-  },
-  exerciseInfo: {
-    flex: 1,
-  },
-  exerciseName: {
-    color: Colors.text,
-    fontSize: 18,
-    fontWeight: '500',
-    marginBottom: 4,
-  },
-  muscleTags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  primaryMuscle: {
-    color: Colors.primary,
-    fontSize: 12,
-    fontWeight: 'bold',
-    textTransform: 'uppercase',
-  },
-  secondaryMuscle: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    textTransform: 'uppercase',
   },
   separator: {
     height: 1,
