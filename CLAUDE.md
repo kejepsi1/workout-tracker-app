@@ -54,6 +54,7 @@ When asked to generate or modify code, you **MUST** strictly adhere to the follo
 │       ├── active.tsx        # Active session tracker (timer, sets, reps, inputs)
 │       └── select.tsx        # Modal to browse EXERCISE_LIBRARY & add to pendingExercises
 ├── components/
+│   ├── Button.tsx            # THE button: primary/secondary/danger, 44pt target
 │   ├── ExerciseListItem.tsx  # Shared exercise row (name, tags, chevron)
 │   ├── ExerciseNameLink.tsx  # Tappable exercise name -> /exercises/[id] detail
 │   ├── PlanExerciseEditor.tsx # Shared plan exercise block (target set rows, add/remove set)
@@ -166,6 +167,8 @@ export interface WorkoutSession {
 *   **`category` decides the columns, `type` only decides the theming:** `ExerciseType` is a coarse `'strength' | 'cardio'` binary and is *not* enough to know what a set looks like — the dataset has 7 categories. `getSetFields(category)` in `constants/exercise-fields.ts` is the single source of truth: `strength`/`powerlifting` → weight + reps, `cardio` → duration + distance, `stretching` → duration, `plyometrics` → reps, anything else (incl. `olympic weightlifting`, `strongman`) → weight + reps. The active workout, the plan editor and the session detail view all derive their columns, their history suggestions and their "is this set empty?" check from it, so **never** reintroduce an `isCardio ? duration : weight` ternary — add the category to the map instead. `SET_FIELD_LABELS` / `SET_FIELD_UNITS` / `SET_FIELD_ALLOWS_DECIMAL` live there too (weight and distance take decimals; reps and seconds don't).
 *   **Suggestions are field-scoped:** `getSuggestedSet()` copies only the fields the category tracks (via `pickSetFields`), so a stretch suggests last session's hold time instead of dragging a stale weight across. Likewise `buildSetsFromPlan()` merges plan targets per field, so a target stored in a column the category doesn't render is silently ignored — this is why `PlanExerciseEditor` must render the same columns `active.tsx` does.
 *   **Adapter Pattern for Exercise Data:** `constants/exercise-library.json` is raw and external. `hooks/use-workout-store.ts` maps it to the app's `Exercise` interface. Nothing else should import the raw JSON directly.
+*   **One Button, three variants:** Every action button is `<Button />` — `primary` (filled `Colors.primary`), `secondary` (neutral `Colors.border` outline), `danger` (**outlined** `Colors.error`, not filled: the app's destructive actions have always been red-on-transparent, and a solid red fill beside the neon Finish button reads as an alert). It owns fill, padding, radius, the 44pt minimum target and press feedback; callers pass **layout only** (margins, `flex`) via `style`. `disabled` and `isLoading` both block presses and apply a single opacity — they never stack. Don't hand-roll another `Pressable` with its own padding and radius. Inline *text links* ("New Plan", "Add Set", "View All Analytics") are deliberately not Buttons — they get `hitSlop` to reach 44pt instead, since boxing them would restyle the app.
+*   **Safe areas come from `useSafeAreaInsets()`, never a constant:** `SafeAreaProvider` wraps the app in `_layout.tsx`. Bottom-anchored footers use `Math.max(insets.bottom, Spacing.md)` and `workout/active.tsx` — a `headerShown: false` fullScreenModal that must inset itself — uses `insets.top`. A hardcoded `paddingTop: 60` was a guess at one device's notch. **Still to convert:** `plans/[id].tsx`, `settings.tsx`, `workout/[id].tsx` footers.
 *   **DRY UI Components:** Do not duplicate the exercise-row UI. Use `<ExerciseListItem />` anytime an exercise needs to be listed with its tags and a chevron.
 *   **Naming an exercise = linking to it:** Anywhere an exercise is named inside a workout, plan or logged session, render `<ExerciseNameLink exercise={...} />` rather than a bare `<Text>`. It drills into `/exercises/[id]` with `router.push()` (never `replace`/`back` — the screen underneath has to stay swipe-back-able) and falls back to plain text when the id no longer resolves, which happens whenever the library JSON is trimmed. **Pass typography only** (`fontSize`/`fontWeight`): the component owns its own row layout, so a caller style carrying `flex: 1` or `marginBottom` would land on the inner `Text` and break the row. Note RN's `flexShrink` defaults to `0`, which is why the component sets it explicitly — without it a long exercise name pushes its neighbouring trash icon off the row.
 *   **Never bind a raw `TextInput` straight to a numeric set value:** `value={n.toString()}` renders unlogged values as a literal `"0"`, and typing then *appends* to it (tap "0", type "8", get 80 or 08). Use `<SetValueInput />` — in both the active workout and the plan editor — which keeps a local string draft, shows the `-` placeholder when the value is empty, clears on focus so the first keystroke replaces the value, and only ever commits a parsed number (never `NaN`).
@@ -177,3 +180,13 @@ export interface WorkoutSession {
 *   **String Matching Fragility:** `app/history.tsx` max-lift stats currently match exercises by exact `name` strings (`"Power Cleans"`, `"Back Squats"`). This needs to be refactored to match by exercise `id` instead to avoid issues with dataset naming convention variations.
 
 *Please keep all these rules in mind when assisting with this project!*
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).

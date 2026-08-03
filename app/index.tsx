@@ -2,8 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { Link, Stack, useFocusEffect, useRouter } from "expo-router";
 import { useCallback } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Button } from "../components/Button";
 import { BorderRadius, Colors, Spacing } from "../constants/theme";
 import { useWorkout } from "../hooks/use-workout";
+
+// Inline text links are only ~20pt tall. They stay visually as links (a boxed
+// <Button> would restyle the whole dashboard), but get padded out to the 44pt
+// iOS touch minimum.
+const LINK_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 
 export default function Index() {
   const router = useRouter();
@@ -45,32 +51,30 @@ export default function Index() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <Text style={styles.title}>Summary</Text>
-        <TouchableOpacity onPress={() => router.push('/exercises')}>
+        <TouchableOpacity onPress={() => router.push('/exercises')} hitSlop={LINK_HIT_SLOP}>
           <Text style={styles.linkText}>Exercise Library</Text>
         </TouchableOpacity>
       </View>
 
       {activeWorkout ? (
-        <TouchableOpacity 
-          style={styles.resumeAction}
+        <Button
+          title="Resume Active Workout"
           onPress={() => router.push('/workout/active')}
-        >
-          <Text style={styles.resumeActionText}>Resume Active Workout</Text>
-        </TouchableOpacity>
-      ) : (
-        <TouchableOpacity 
           style={styles.mainAction}
+        />
+      ) : (
+        <Button
+          title="Start Empty Workout"
           onPress={startCustomWorkout}
-        >
-          <Text style={styles.mainActionText}>Start Empty Workout</Text>
-        </TouchableOpacity>
+          style={styles.mainAction}
+        />
       )}
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Training Plans</Text>
           <Link href="/plans/create" asChild>
-            <TouchableOpacity onPress={() => clearPending()}>
+            <TouchableOpacity onPress={() => clearPending()} hitSlop={LINK_HIT_SLOP}>
               <Text style={styles.linkText}>New Plan</Text>
             </TouchableOpacity>
           </Link>
@@ -105,7 +109,7 @@ export default function Index() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>History</Text>
-          <TouchableOpacity onPress={() => router.push('/history')}>
+          <TouchableOpacity onPress={() => router.push('/history')} hitSlop={LINK_HIT_SLOP}>
             <Text style={styles.linkText}>View All Analytics</Text>
           </TouchableOpacity>
         </View>
@@ -170,29 +174,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: Colors.text,
   },
+  // Layout only - <Button> owns the fill, padding, radius and press feedback.
   mainAction: {
-    backgroundColor: Colors.primary,
-    padding: Spacing.md,
-    borderRadius: BorderRadius.lg,
-    alignItems: 'center',
     marginBottom: Spacing.xl,
-  },
-  mainActionText: {
-    color: Colors.background,
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  resumeAction: {
-    backgroundColor: Colors.success,
-    padding: Spacing.md,
-    borderRadius: BorderRadius.lg,
-    alignItems: 'center',
-    marginBottom: Spacing.xl,
-  },
-  resumeActionText: {
-    color: Colors.background,
-    fontSize: 18,
-    fontWeight: 'bold',
   },
   section: {
     marginBottom: Spacing.xl,

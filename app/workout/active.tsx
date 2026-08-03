@@ -2,6 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button } from "../../components/Button";
 import { ExerciseNameLink } from "../../components/ExerciseNameLink";
 import { RestTimerBar } from "../../components/RestTimerBar";
 import { SetValueInput } from "../../components/SetValueInput";
@@ -14,7 +16,7 @@ import {
   SetValues,
 } from "../../constants/exercise-fields";
 import { isEmptySetValue } from "../../constants/set-values";
-import { ActiveSetEntry, BorderRadius, Colors, PlanSet, SetEntry, Spacing } from "../../constants/theme";
+import { ActiveSetEntry, Colors, PlanSet, SetEntry, Spacing } from "../../constants/theme";
 import { useRestTimer } from "../../hooks/use-rest-timer";
 import { useSettings } from "../../hooks/use-settings";
 import { useWorkout } from "../../hooks/use-workout";
@@ -34,6 +36,7 @@ export default function ActiveWorkout() {
   } = useWorkout();
   
   const [elapsed, setElapsed] = useState(0);
+  const insets = useSafeAreaInsets();
   const { settings } = useSettings();
   const {
     timeLeft: restTimeLeft,
@@ -407,8 +410,10 @@ export default function ActiveWorkout() {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
+      {/* This screen is a headerShown:false fullScreenModal, so it insets
+          itself. Was a hardcoded paddingTop: 60, which was a guess at one
+          device's notch and wrong on every other. */}
+      <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md }}>
           <TouchableOpacity onPress={() => router.back()}>
             <Ionicons name="chevron-down" size={28} color={Colors.primary} />
@@ -419,12 +424,8 @@ export default function ActiveWorkout() {
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
-          <TouchableOpacity style={styles.discardButton} onPress={handleDiscard}>
-            <Text style={styles.discardButtonText}>Discard</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.finishButton} onPress={handleFinish}>
-            <Text style={styles.finishButtonText}>Finish</Text>
-          </TouchableOpacity>
+          <Button title="Discard" variant="danger" size="compact" onPress={handleDiscard} />
+          <Button title="Finish" variant="primary" size="compact" onPress={handleFinish} />
         </View>
       </View>
 
@@ -497,12 +498,13 @@ export default function ActiveWorkout() {
           );
         })}
 
-        <TouchableOpacity 
-          style={styles.addExerciseButton}
+        <Button
+          title="Add Exercise"
+          variant="secondary"
+          icon="add"
           onPress={() => router.push('/workout/select')}
-        >
-          <Text style={styles.addExerciseText}>Add Exercise</Text>
-        </TouchableOpacity>
+          style={styles.addExerciseButton}
+        />
       </ScrollView>
 
       {/* Floats over the scroll content. Finish/Discard live in the header on
@@ -521,7 +523,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 60,
     paddingHorizontal: Spacing.md,
     paddingBottom: Spacing.md,
     backgroundColor: Colors.card,
@@ -535,28 +536,6 @@ const styles = StyleSheet.create({
   status: {
     color: Colors.textSecondary,
     fontSize: 14,
-  },
-  finishButton: {
-    backgroundColor: Colors.primary,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: 20,
-  },
-  finishButtonText: {
-    color: Colors.background,
-    fontWeight: 'bold',
-  },
-  discardButton: {
-    backgroundColor: 'transparent',
-    borderColor: Colors.error,
-    borderWidth: 1,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: 20,
-  },
-  discardButtonText: {
-    color: Colors.error,
-    fontWeight: 'bold',
   },
   scrollContent: {
     padding: Spacing.md,
@@ -614,17 +593,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  // Layout only - <Button> owns the border, padding and radius.
   addExerciseButton: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: Spacing.md,
-    borderRadius: BorderRadius.md,
-    alignItems: 'center',
     marginTop: Spacing.md,
-  },
-  addExerciseText: {
-    color: Colors.primary,
-    fontSize: 16,
-    fontWeight: 'bold',
   },
 });

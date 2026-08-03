@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button } from "../../components/Button";
 import { PlanExerciseEditor } from "../../components/PlanExerciseEditor";
 import { BorderRadius, Colors, Spacing } from "../../constants/theme";
 import { usePlanEditor } from "../../hooks/use-plan-editor";
@@ -8,6 +10,7 @@ import { useWorkout } from "../../hooks/use-workout";
 
 export default function CreatePlan() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { addPlan, exercises } = useWorkout();
   const {
     name,
@@ -47,6 +50,7 @@ export default function CreatePlan() {
           <Text style={styles.label}>Exercises ({planExercises.length})</Text>
           <TouchableOpacity
             style={styles.addButton}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             onPress={() => router.push('/workout/select')}
           >
             <Ionicons name="add" size={20} color={Colors.primary} />
@@ -78,14 +82,11 @@ export default function CreatePlan() {
         )}
       </ScrollView>
 
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
-          onPress={handleSave}
-          disabled={!canSave}
-        >
-          <Text style={styles.saveButtonText}>Save Plan</Text>
-        </TouchableOpacity>
+      {/* Bottom-anchored: pad by the real home-indicator inset rather than a
+          guessed constant, with a minimum so it still clears the edge on
+          devices that report no inset at all. */}
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.md) }]}>
+        <Button title="Save Plan" onPress={handleSave} disabled={!canSave} />
       </View>
     </View>
   );
@@ -158,23 +159,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: Spacing.md,
-    paddingBottom: Spacing.xl,
     backgroundColor: Colors.background,
     borderTopWidth: 1,
     borderColor: Colors.border,
-  },
-  saveButton: {
-    backgroundColor: Colors.primary,
-    padding: Spacing.md,
-    borderRadius: BorderRadius.lg,
-    alignItems: 'center',
-  },
-  saveButtonDisabled: {
-    opacity: 0.5,
-  },
-  saveButtonText: {
-    color: Colors.background,
-    fontSize: 18,
-    fontWeight: 'bold',
   },
 });

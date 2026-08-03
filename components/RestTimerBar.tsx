@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BorderRadius, Colors, Spacing } from "../constants/theme";
 
 interface RestTimerBarProps {
@@ -19,10 +20,13 @@ const formatRest = (totalSeconds: number) => {
  * when no rest is running, so it can be mounted unconditionally.
  */
 export function RestTimerBar({ timeLeft, isActive, onSkip }: RestTimerBarProps) {
+  const insets = useSafeAreaInsets();
+
   if (!isActive) return null;
 
   return (
-    <View style={styles.container}>
+    // Sits clear of the home indicator rather than at a fixed offset.
+    <View style={[styles.container, { bottom: insets.bottom + Spacing.md }]}>
       <Ionicons name="timer-outline" size={22} color={Colors.primary} />
 
       <View style={styles.labelGroup}>
@@ -48,7 +52,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Spacing.md,
     right: Spacing.md,
-    bottom: Spacing.xl,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
