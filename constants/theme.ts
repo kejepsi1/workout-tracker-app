@@ -90,6 +90,18 @@ export interface WorkoutSession {
   exercises: SessionExercise[];
 }
 
+// User preferences, persisted to AsyncStorage by hooks/use-settings.tsx.
+export interface Settings {
+  /** Start a rest countdown automatically when a set is ticked off. */
+  isRestTimerEnabled: boolean;
+  /** Length of that countdown, in seconds. */
+  restTimerDuration: number;
+  /** Buzz the phone when the rest countdown reaches zero. */
+  vibrateOnRestComplete: boolean;
+  /** Pre-fill new sets from workout history instead of leaving them empty. */
+  autoFillFromHistory: boolean;
+}
+
 export type ActiveSetEntry = SetEntry & { _isSuggested?: boolean };
 
 export type ActiveSessionExercise = Omit<SessionExercise, 'sets'> & { sets: ActiveSetEntry[] };

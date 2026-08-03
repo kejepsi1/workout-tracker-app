@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ExerciseNameLink } from "../../components/ExerciseNameLink";
 import { formatSetValues, getSetFields } from "../../constants/exercise-fields";
 import { BorderRadius, Colors, Spacing } from "../../constants/theme";
 import { useWorkout } from "../../hooks/use-workout";
@@ -79,8 +80,8 @@ export default function WorkoutDetail() {
           const exerciseInfo = exercises.find(e => e.id === sessionEx.exerciseId);
           return (
             <View key={`${sessionEx.id}-${idx}`} style={styles.exerciseCard}>
-              <Text style={styles.exerciseName}>{exerciseInfo?.name || 'Exercise'}</Text>
-              
+              <ExerciseNameLink exercise={exerciseInfo} style={styles.exerciseName} />
+
               <View style={styles.setsTable}>
                 {sessionEx.sets.map((set, setIdx) => (
                   <View key={set.id} style={styles.setRow}>
@@ -162,13 +163,15 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     marginBottom: Spacing.md,
   },
+  // Typography only - ExerciseNameLink owns the row layout, so the gap below
+  // the name lives on setsTable instead.
   exerciseName: {
     color: Colors.primary,
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: Spacing.sm,
   },
   setsTable: {
+    marginTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
     paddingTop: Spacing.sm,

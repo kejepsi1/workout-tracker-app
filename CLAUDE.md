@@ -42,6 +42,7 @@ When asked to generate or modify code, you **MUST** strictly adhere to the follo
 │   ├── _layout.tsx           # Root layout, ThemeProvider (DarkTheme), Stack definitions
 │   ├── index.tsx             # Dashboard (Home): Start Workout, Plans, 5 recent sessions
 │   ├── history.tsx           # Training History: Aggregate stats + full session list
+│   ├── settings.tsx          # Preferences: rest timer, pre-fill toggle, data export
 │   ├── exercises/
 │   │   ├── index.tsx         # Browse/search all exercises (search + muscle filter)
 │   │   └── [id].tsx          # Exercise detail (instructions, PRs, full history)
@@ -54,7 +55,9 @@ When asked to generate or modify code, you **MUST** strictly adhere to the follo
 │       └── select.tsx        # Modal to browse EXERCISE_LIBRARY & add to pendingExercises
 ├── components/
 │   ├── ExerciseListItem.tsx  # Shared exercise row (name, tags, chevron)
+│   ├── ExerciseNameLink.tsx  # Tappable exercise name -> /exercises/[id] detail
 │   ├── PlanExerciseEditor.tsx # Shared plan exercise block (target set rows, add/remove set)
+│   ├── RestTimerBar.tsx      # Sticky rest countdown banner w/ Skip (active workout only)
 │   └── SetValueInput.tsx     # Numeric set field (weight/reps/duration) w/ clear-on-focus
 ├── constants/
 │   ├── theme.ts              # UI tokens (Colors, Spacing) & ALL core TS interfaces
@@ -63,13 +66,15 @@ When asked to generate or modify code, you **MUST** strictly adhere to the follo
 │   └── exercise-library.json # Raw external exercise dataset
 ├── hooks/
 │   ├── use-workout.tsx       # Global State Context + AsyncStorage persistence
+│   ├── use-settings.tsx      # Global Settings Context + AsyncStorage persistence
+│   ├── use-rest-timer.ts     # Rest countdown (deadline-based, vibrates on zero)
 │   ├── use-plan-editor.ts    # Shared plan form state (create + edit screens)
 │   └── use-workout-store.ts  # Adapts external JSON into app's Exercise[] shape
 ```
 
 ### Navigation Presentation Notes
 *   **Modals:** `/workout/select` and `/plans/create` use modal presentation. `/workout/active` uses `fullScreenModal` (`headerShown: false`).
-*   **Unregistered Routes:** `/workout/[id]`, `/plans/[id]`, `/history`, `/exercises`, `/exercises/[id]` are dynamically pushed without strict registration in `_layout.tsx`'s `<Stack>`, setting their titles via inline `<Stack.Screen options={{ title: ... }} />`.
+*   **Unregistered Routes:** `/workout/[id]`, `/plans/[id]`, `/history`, `/settings`, `/exercises`, `/exercises/[id]` are dynamically pushed without strict registration in `_layout.tsx`'s `<Stack>`, setting their titles via inline `<Stack.Screen options={{ title: ... }} />`. `index.tsx` also uses an inline `<Stack.Screen>` to add its `headerRight` gear icon, which merges with the `title` registered in `_layout.tsx`.
 *   **Typed Routes are ON:** `app.json` enables `experiments.typedRoutes`, so dynamic pushes must use the object form — `router.push({ pathname: '/plans/[id]', params: { id } })` — not a template literal.
 
 ---
@@ -127,6 +132,13 @@ export interface TrainingPlan {
   exercises: PlanExercise[];
 }
 
+export interface Settings {
+  isRestTimerEnabled: boolean;   // default true
+  restTimerDuration: number;     // seconds, default 90
+  vibrateOnRestComplete: boolean;// default true
+  autoFillFromHistory: boolean;  // default true
+}
+
 export interface WorkoutSession {
   id: string;
   date: string;
@@ -140,6 +152,8 @@ export interface WorkoutSession {
 
 ## 6. Known Patterns & Gotchas (Crucial)
 
+*   **Settings are a Context, not a local hook:** `hooks/use-settings.tsx` mirrors `use-workout.tsx` — a provider in `_layout.tsx` plus a `useSettings()` accessor. It has to be global: `settings.tsx` writes values that `workout/active.tsx` reads, and two independent copies would disagree the moment a preference changed mid-session. Hydration spreads stored values **over** `DEFAULT_SETTINGS`, so adding a new preference doesn't read `undefined` on installs persisted before that field existed. The `Settings` interface itself lives in `theme.ts` with every other shared type (rule 5); only `DEFAULT_SETTINGS` and `REST_DURATION_OPTIONS` live in the hook.
+*   **Preferences gate behaviour at a single choke point each:** `isRestTimerEnabled`/`restTimerDuration` are read in `toggleSetCompleted`, `vibrateOnRestComplete` is passed into `useRestTimer` (which holds it in a ref — the countdown effect only re-runs on deadline change, so reading the prop directly would pin its value at rest-start), and `autoFillFromHistory` short-circuits `getSuggestedSet`. **Turning off pre-fill must not disable plan targets** — `buildSetsFromPlan` only consults `getSuggestedSet` for fields the plan leaves empty, so explicit targets still apply.
 *   **`pendingExercises` is a shared scratch buffer:** Both the plan editors and "Add exercise mid-workout" write to this via `addPendingExercise`. The consumer is responsible for draining/clearing it. `active.tsx` and `use-plan-editor.ts` move them into their own state and clear it; `index.tsx` clears it defensively on Home focus.
 *   **Plans carry targets, not just exercise ids:** A `TrainingPlan` owns full `PlanExercise[] → PlanSet[]`. Starting a plan therefore does **not** go through `pendingExercises` (that would drop the targets): `startPlan(plan)` only arms `activePlanId`, and `active.tsx` reads the plan off `plans` in its mount effect and copies each `PlanSet` into `activeWorkout` with `_isSuggested: true`.
 *   **`_isSuggested` sets are placeholders, not logged work:** They render greyed out and `handleFinish` discards any that the user never edited or ticked off. This is what keeps a plan's targets from being silently saved as if they'd been performed.
@@ -153,6 +167,7 @@ export interface WorkoutSession {
 *   **Suggestions are field-scoped:** `getSuggestedSet()` copies only the fields the category tracks (via `pickSetFields`), so a stretch suggests last session's hold time instead of dragging a stale weight across. Likewise `buildSetsFromPlan()` merges plan targets per field, so a target stored in a column the category doesn't render is silently ignored — this is why `PlanExerciseEditor` must render the same columns `active.tsx` does.
 *   **Adapter Pattern for Exercise Data:** `constants/exercise-library.json` is raw and external. `hooks/use-workout-store.ts` maps it to the app's `Exercise` interface. Nothing else should import the raw JSON directly.
 *   **DRY UI Components:** Do not duplicate the exercise-row UI. Use `<ExerciseListItem />` anytime an exercise needs to be listed with its tags and a chevron.
+*   **Naming an exercise = linking to it:** Anywhere an exercise is named inside a workout, plan or logged session, render `<ExerciseNameLink exercise={...} />` rather than a bare `<Text>`. It drills into `/exercises/[id]` with `router.push()` (never `replace`/`back` — the screen underneath has to stay swipe-back-able) and falls back to plain text when the id no longer resolves, which happens whenever the library JSON is trimmed. **Pass typography only** (`fontSize`/`fontWeight`): the component owns its own row layout, so a caller style carrying `flex: 1` or `marginBottom` would land on the inner `Text` and break the row. Note RN's `flexShrink` defaults to `0`, which is why the component sets it explicitly — without it a long exercise name pushes its neighbouring trash icon off the row.
 *   **Never bind a raw `TextInput` straight to a numeric set value:** `value={n.toString()}` renders unlogged values as a literal `"0"`, and typing then *appends* to it (tap "0", type "8", get 80 or 08). Use `<SetValueInput />` — in both the active workout and the plan editor — which keeps a local string draft, shows the `-` placeholder when the value is empty, clears on focus so the first keystroke replaces the value, and only ever commits a parsed number (never `NaN`).
 
 ---

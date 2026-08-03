@@ -2,6 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ExerciseNameLink } from "../../components/ExerciseNameLink";
+import { RestTimerBar } from "../../components/RestTimerBar";
 import { SetValueInput } from "../../components/SetValueInput";
 import {
   getSetFields,
@@ -13,6 +15,8 @@ import {
 } from "../../constants/exercise-fields";
 import { isEmptySetValue } from "../../constants/set-values";
 import { ActiveSetEntry, BorderRadius, Colors, PlanSet, SetEntry, Spacing } from "../../constants/theme";
+import { useRestTimer } from "../../hooks/use-rest-timer";
+import { useSettings } from "../../hooks/use-settings";
 import { useWorkout } from "../../hooks/use-workout";
 
 export default function ActiveWorkout() {
@@ -30,6 +34,13 @@ export default function ActiveWorkout() {
   } = useWorkout();
   
   const [elapsed, setElapsed] = useState(0);
+  const { settings } = useSettings();
+  const {
+    timeLeft: restTimeLeft,
+    isActive: isResting,
+    start: startRest,
+    stop: stopRest,
+  } = useRestTimer({ vibrateOnComplete: settings.vibrateOnRestComplete });
   const sessionExercises = activeWorkout?.exercises || [];
   
   // Which fields this exercise logs (weight/reps, duration/distance, ...) is
@@ -50,6 +61,11 @@ export default function ActiveWorkout() {
   // so a stretch suggests last session's hold time rather than a stale weight.
   const getSuggestedSet = (exerciseId: string, setIdx: number, currentSets: SetEntry[]) => {
     const fields = fieldsFor(exerciseId);
+
+    // Opted out of pre-filling: hand back an empty set so every field renders
+    // as "-". Plan targets are unaffected - buildSetsFromPlan only falls back
+    // to this for the fields a plan doesn't prescribe.
+    if (!settings.autoFillFromHistory) return asSuggestion({});
 
     // 1. Search workout history for the last occurrence of this exercise
     for (const session of sessions) {
@@ -247,6 +263,16 @@ export default function ActiveWorkout() {
     });
   };
 
+  // Ticking a set off starts the rest clock. Only on the way from unchecked to
+  // checked - un-ticking is a correction, and leaving the current rest running
+  // through it is less surprising than silently cancelling it.
+  const toggleSetCompleted = (exerciseIndex: number, setIndex: number, wasCompleted: boolean) => {
+    updateSet(exerciseIndex, setIndex, 'isCompleted', !wasCompleted);
+    if (!wasCompleted && settings.isRestTimerEnabled) {
+      startRest(settings.restTimerDuration);
+    }
+  };
+
   // A set only counts as "logged" if it has real values AND isn't just an
   // untouched historical suggestion sitting there unconfirmed. Only the fields
   // the category tracks are considered, so a stretch logged as 30s isn't thrown
@@ -409,7 +435,11 @@ export default function ActiveWorkout() {
           return (
             <View key={sessionEx.id} style={styles.exerciseContainer}>
               <View style={styles.exerciseHeader}>
-                <Text style={styles.exerciseTitle}>{exerciseInfo?.name || 'Exercise'}</Text>
+                <ExerciseNameLink
+                  exercise={exerciseInfo}
+                  style={styles.exerciseTitle}
+                  iconSize={18}
+                />
                 <TouchableOpacity onPress={() => removeExercise(exIdx)}>
                   <Ionicons name="trash-outline" size={20} color={Colors.error} />
                 </TouchableOpacity>
@@ -447,7 +477,7 @@ export default function ActiveWorkout() {
                     {fields.length === 1 && <View style={{ flex: 1 }} />}
 
                     <TouchableOpacity
-                      onPress={() => updateSet(exIdx, setIdx, 'isCompleted', !set.isCompleted)}
+                      onPress={() => toggleSetCompleted(exIdx, setIdx, set.isCompleted)}
                       style={styles.checkButton}
                     >
                       <Ionicons 
@@ -474,6 +504,10 @@ export default function ActiveWorkout() {
           <Text style={styles.addExerciseText}>Add Exercise</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Floats over the scroll content. Finish/Discard live in the header on
+          this screen, so the bottom edge is free. */}
+      <RestTimerBar timeLeft={restTimeLeft} isActive={isResting} onSkip={stopRest} />
     </View>
   );
 }
@@ -526,7 +560,9 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.md,
-    paddingBottom: 100,
+    // Clears the floating rest timer bar (~60pt tall, offset Spacing.xl from
+    // the bottom) so it can never sit on top of the last row or Add Exercise.
+    paddingBottom: 120,
   },
   exerciseContainer: {
     marginBottom: Spacing.xl,

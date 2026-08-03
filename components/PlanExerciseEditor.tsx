@@ -6,6 +6,7 @@ import {
   SET_FIELD_LABELS,
 } from "../constants/exercise-fields";
 import { Colors, Exercise, PlanExercise, PlanSet, Spacing } from "../constants/theme";
+import { ExerciseNameLink } from "./ExerciseNameLink";
 import { SetValueInput } from "./SetValueInput";
 
 interface PlanExerciseEditorProps {
@@ -37,7 +38,7 @@ export function PlanExerciseEditor({
   return (
     <View style={styles.exerciseContainer}>
       <View style={styles.exerciseHeader}>
-        <Text style={styles.exerciseTitle}>{exercise?.name || 'Exercise'}</Text>
+        <ExerciseNameLink exercise={exercise} style={styles.exerciseTitle} iconSize={18} />
         <TouchableOpacity onPress={onRemoveExercise}>
           <Ionicons name="trash-outline" size={20} color={Colors.error} />
         </TouchableOpacity>
@@ -93,12 +94,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing.md,
   },
+  // Typography only - ExerciseNameLink owns the row layout now.
   exerciseTitle: {
     fontSize: 22,
     fontWeight: 'bold',
     color: Colors.text,
-    flex: 1,
-    marginRight: Spacing.sm,
   },
   setLabels: {
     flexDirection: 'row',

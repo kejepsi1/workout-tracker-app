@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Link, useFocusEffect, useRouter } from "expo-router";
+import { Link, Stack, useFocusEffect, useRouter } from "expo-router";
 import { useCallback } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { BorderRadius, Colors, Spacing } from "../constants/theme";
 import { useWorkout } from "../hooks/use-workout";
 
@@ -24,7 +24,25 @@ export default function Index() {
   const recentSessions = sessions.slice(0, 5);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <>
+      {/* Merges into the "Fitness" title registered in _layout.tsx. */}
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              onPress={() => router.push('/settings')}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
+              style={({ pressed }) => [styles.headerButton, pressed && styles.headerButtonPressed]}
+            >
+              <Ionicons name="settings-outline" size={24} color={Colors.primary} />
+            </Pressable>
+          ),
+        }}
+      />
+
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <Text style={styles.title}>Summary</Text>
         <TouchableOpacity onPress={() => router.push('/exercises')}>
@@ -118,7 +136,8 @@ export default function Index() {
           })
         )}
       </View>
-    </ScrollView>
+      </ScrollView>
+    </>
   );
 }
 
@@ -135,6 +154,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: Spacing.lg,
+  },
+  // 44pt tap target before hitSlop widens it further.
+  headerButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerButtonPressed: {
+    opacity: 0.6,
   },
   title: {
     fontSize: 34,

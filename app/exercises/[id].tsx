@@ -108,7 +108,7 @@ export default function ExerciseDetail() {
           <Text style={styles.sectionTitle}>History ({history.length})</Text>
           {history.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyText}>You haven't logged this exercise yet.</Text>
+              <Text style={styles.emptyText}>You haven&apos;t logged this exercise yet.</Text>
             </View>
           ) : (
             history.map((entry, idx) => (
