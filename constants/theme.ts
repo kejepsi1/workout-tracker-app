@@ -53,10 +53,27 @@ export interface SessionExercise {
   sets: SetEntry[];
 }
 
+// A single target set inside a Training Plan. Mirrors SetEntry minus the
+// runtime-only `isCompleted` flag - a plan describes what you intend to lift,
+// not what you already lifted.
+export interface PlanSet {
+  id: string;
+  weight?: number; // target for strength
+  reps?: number; // target for strength
+  duration?: number; // target for cardio (seconds)
+  distance?: number; // target for cardio (km)
+}
+
+export interface PlanExercise {
+  id: string;
+  exerciseId: string;
+  sets: PlanSet[];
+}
+
 export interface TrainingPlan {
   id: string;
   name: string;
-  exerciseIds: string[];
+  exercises: PlanExercise[];
 }
 
 export interface WorkoutSession {

@@ -17,13 +17,38 @@ interface WorkoutContextType {
   activeWorkout: ActiveWorkoutState | null;
   setActiveWorkout: React.Dispatch<React.SetStateAction<ActiveWorkoutState | null>>;
   addPlan: (plan: TrainingPlan) => void;
+  updatePlan: (plan: TrainingPlan) => void;
+  deletePlan: (id: string) => void;
   saveSession: (session: Omit<WorkoutSession, 'planId'>) => void;
   addPendingExercise: (exercise: Exercise) => void;
   removePendingExercise: (index: number) => void;
   clearPending: () => void;
-  setPendingFromPlan: (plan: TrainingPlan) => void;
+  startPlan: (plan: TrainingPlan) => void;
   deleteSession: (id: string) => void;
 }
+
+// Plans persisted before detailed plans existed stored a flat `exerciseIds:
+// string[]`. Rehydrate them into the current shape (one placeholder set per
+// exercise) so old data keeps working instead of crashing on `.exercises`.
+type LegacyTrainingPlan = Omit<TrainingPlan, 'exercises'> & {
+  exercises?: TrainingPlan['exercises'];
+  exerciseIds?: string[];
+};
+
+const createId = () => Math.random().toString(36).substring(2, 9);
+
+const migratePlans = (stored: LegacyTrainingPlan[]): TrainingPlan[] =>
+  stored.map(plan => ({
+    id: plan.id,
+    name: plan.name,
+    exercises: plan.exercises ?? (plan.exerciseIds ?? []).map(exerciseId => ({
+      id: createId(),
+      exerciseId,
+      // No targets to migrate - leave the set empty so the active workout
+      // screen fills it in from history rather than showing a hardcoded 0.
+      sets: [{ id: createId() }],
+    })),
+  }));
 
 const WorkoutContext = createContext<WorkoutContextType | undefined>(undefined);
 
@@ -44,7 +69,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
           AsyncStorage.getItem(STORAGE_KEYS.SESSIONS),
         ]);
 
-        if (storedPlans) setPlans(JSON.parse(storedPlans));
+        if (storedPlans) setPlans(migratePlans(JSON.parse(storedPlans)));
         if (storedSessions) setSessions(JSON.parse(storedSessions));
       } catch (e) {
         console.error('Failed to load data', e);
@@ -75,6 +100,17 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     setActivePlanId(null);
   }, []);
 
+  const updatePlan = useCallback((plan: TrainingPlan) => {
+    setPlans(prev => prev.map(p => (p.id === plan.id ? plan : p)));
+    setPendingExercises([]);
+  }, []);
+
+  const deletePlan = useCallback((id: string) => {
+    setPlans(prev => prev.filter(p => p.id !== id));
+    setPendingExercises([]);
+    setActivePlanId(prev => (prev === id ? null : prev));
+  }, []);
+
   const saveSession = useCallback((sessionData: Omit<WorkoutSession, 'planId'>) => {
     const session: WorkoutSession = {
       ...sessionData,
@@ -102,11 +138,11 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     setActivePlanId(null);
   }, []);
 
-  const setPendingFromPlan = useCallback((plan: TrainingPlan) => {
-    const planExercises = plan.exerciseIds
-      .map(id => EXERCISE_LIBRARY.find(e => e.id === id))
-      .filter((e): e is Exercise => !!e);
-    setPendingExercises(planExercises);
+  // Arms the next workout with a plan. The plan's predefined sets are read
+  // straight off `plans` by active.tsx (via activePlanId), so nothing goes
+  // through the pendingExercises buffer here - that would drop the targets.
+  const startPlan = useCallback((plan: TrainingPlan) => {
+    setPendingExercises([]);
     setActivePlanId(plan.id);
   }, []);
 
@@ -120,12 +156,14 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
       activeWorkout,
       setActiveWorkout,
       addPlan,
+      updatePlan,
+      deletePlan,
       saveSession,
       deleteSession,
       addPendingExercise,
       removePendingExercise,
       clearPending,
-      setPendingFromPlan,
+      startPlan,
     }}>
       {children}
     </WorkoutContext.Provider>

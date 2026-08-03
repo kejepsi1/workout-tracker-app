@@ -1,24 +1,30 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { PlanExerciseEditor } from "../../components/PlanExerciseEditor";
 import { BorderRadius, Colors, Spacing } from "../../constants/theme";
+import { usePlanEditor } from "../../hooks/use-plan-editor";
 import { useWorkout } from "../../hooks/use-workout";
 
 export default function CreatePlan() {
   const router = useRouter();
-  const { pendingExercises, addPlan, removePendingExercise, clearPending } = useWorkout();
-  const [name, setName] = useState("");
+  const { addPlan, exercises } = useWorkout();
+  const {
+    name,
+    setName,
+    planExercises,
+    addSet,
+    removeSet,
+    updateSet,
+    removeExercise,
+    canSave,
+    buildPlan,
+    createId,
+  } = usePlanEditor();
 
   const handleSave = () => {
-    if (!name.trim()) return;
-    if (pendingExercises.length === 0) return;
-
-    addPlan({
-      id: Math.random().toString(36).substr(2, 9),
-      name,
-      exerciseIds: pendingExercises.map(e => e.id),
-    });
+    if (!canSave) return;
+    addPlan(buildPlan(createId()));
     router.back();
   };
 
@@ -37,54 +43,46 @@ export default function CreatePlan() {
           />
         </View>
 
-        <View style={styles.exerciseSection}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.label}>Exercises ({pendingExercises.length})</Text>
-            <TouchableOpacity 
-              style={styles.addButton}
-              onPress={() => router.push('/workout/select')}
-            >
-              <Ionicons name="add" size={20} color={Colors.primary} />
-              <Text style={styles.addButtonText}>Add</Text>
-            </TouchableOpacity>
-          </View>
-
-          {pendingExercises.map((exercise, index) => (
-            <View key={`${exercise.id}-${index}`} style={styles.exerciseCard}>
-              <View style={styles.exerciseInfo}>
-                <Text style={styles.exerciseName}>{exercise.name}</Text>
-                <Text style={styles.exerciseMuscle}>{exercise.primaryMuscle}</Text>
-              </View>
-              <TouchableOpacity 
-                onPress={() => removePendingExercise(index)}
-                style={styles.removeButton}
-              >
-                <Ionicons name="close-circle" size={24} color={Colors.error} />
-              </TouchableOpacity>
-            </View>
-          ))}
-
-          {pendingExercises.length === 0 && (
-            <TouchableOpacity 
-              style={styles.emptyState}
-              onPress={() => router.push('/workout/select')}
-            >
-              <Ionicons name="barbell-outline" size={48} color={Colors.textSecondary} />
-              <Text style={styles.emptyStateText}>No exercises added yet.</Text>
-              <Text style={styles.emptyStateSubtext}>Tap to browse the library.</Text>
-            </TouchableOpacity>
-          )}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.label}>Exercises ({planExercises.length})</Text>
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={() => router.push('/workout/select')}
+          >
+            <Ionicons name="add" size={20} color={Colors.primary} />
+            <Text style={styles.addButtonText}>Add</Text>
+          </TouchableOpacity>
         </View>
+
+        {planExercises.map((planEx, exIdx) => (
+          <PlanExerciseEditor
+            key={planEx.id}
+            planExercise={planEx}
+            exercise={exercises.find(e => e.id === planEx.exerciseId)}
+            onAddSet={() => addSet(exIdx)}
+            onRemoveSet={(setIdx) => removeSet(exIdx, setIdx)}
+            onUpdateSet={(setIdx, field, value) => updateSet(exIdx, setIdx, field, value)}
+            onRemoveExercise={() => removeExercise(exIdx)}
+          />
+        ))}
+
+        {planExercises.length === 0 && (
+          <TouchableOpacity
+            style={styles.emptyState}
+            onPress={() => router.push('/workout/select')}
+          >
+            <Ionicons name="barbell-outline" size={48} color={Colors.textSecondary} />
+            <Text style={styles.emptyStateText}>No exercises added yet.</Text>
+            <Text style={styles.emptyStateSubtext}>Tap to browse the library.</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity 
-          style={[
-            styles.saveButton,
-            (!name.trim() || pendingExercises.length === 0) && styles.saveButtonDisabled
-          ]}
+        <TouchableOpacity
+          style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
           onPress={handleSave}
-          disabled={!name.trim() || pendingExercises.length === 0}
+          disabled={!canSave}
         >
           <Text style={styles.saveButtonText}>Save Plan</Text>
         </TouchableOpacity>
@@ -100,6 +98,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: Spacing.md,
+    paddingBottom: Spacing.xl,
   },
   inputSection: {
     marginBottom: Spacing.xl,
@@ -120,9 +119,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  exerciseSection: {
-    flex: 1,
-  },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -138,32 +134,6 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     fontSize: 16,
     fontWeight: '600',
-  },
-  exerciseCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    padding: Spacing.md,
-    borderRadius: BorderRadius.md,
-    marginBottom: Spacing.sm,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  exerciseInfo: {
-    flex: 1,
-  },
-  exerciseName: {
-    color: Colors.text,
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  exerciseMuscle: {
-    color: Colors.primary,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  removeButton: {
-    padding: 4,
   },
   emptyState: {
     alignItems: 'center',

@@ -1,0 +1,161 @@
+# 🤖 AI Assistant Guidelines (Claude.md)
+# Project: Workout Tracker (Mobile App)
+
+Welcome! You are an AI assistant helping to build the **Workout Tracker**, a native iOS mobile application for advanced strength training tracking. This document contains the critical context, architectural rules, and established patterns you must follow when generating or modifying code for this project.
+
+---
+
+## 1. Project Overview
+The app is tailored for training focused on building explosive power, maximizing vertical jump, and maintaining core stability.
+*   **Main exercises & modules:** Compound/Olympic lifts (Power Cleans, Back Squats, RDLs) and Core stability (Stuart McGill's Protocol).
+*   **Target Platform:** iOS (Apple ecosystem). All UI/UX design should align with standard iOS patterns (smooth animations, proper margins, clean typography).
+
+## 2. Tech Stack
+*   **Framework:** React Native
+*   **Environment:** Expo (SDK 54)
+*   **Navigation:** Expo Router (File-based routing)
+*   **State Management:** React Hooks (`useState`, `useEffect`) via a custom global context (`hooks/use-workout.tsx`).
+*   **Persistence:** `AsyncStorage` (No external database yet).
+*   **Data Source:** Local JSON (`constants/exercise-library.json`), adapted into the app's internal shape via `hooks/use-workout-store.ts`.
+
+---
+
+## 3. Strict Architectural & Coding Rules
+
+When asked to generate or modify code, you **MUST** strictly adhere to the following rules:
+
+1.  **Expo Router Only:** We use modern file-based navigation (the `app` folder). **DO NOT** generate code for legacy `React Navigation` (no `NavigationContainer`, no `createStackNavigator`).
+2.  **Clean Code:** Always separate business logic (e.g., saving data, calculations) from the UI. Create small, reusable components (e.g., `ExerciseListItem`).
+3.  **Modern React:** Use ONLY Functional Components and standard Hooks. No Class components.
+4.  **No Hallucinating API methods:** Do not invent non-existent library methods or algorithms. If you are unsure, state it directly.
+5.  **Source of Truth for Data Types:** `constants/theme.ts` is the SINGLE source of truth for every shared TypeScript interface (`Exercise`, `WorkoutSession`, `TrainingPlan`, `SetEntry`, `ActiveWorkoutState`, etc.) and design token (`Colors`, `Spacing`, `BorderRadius`). **Never assume its contents; always verify if unsure.** Do not use hardcoded hex values or magic numbers in components.
+6.  **Navigation Stack Management:** **DO NOT** use `router.replace()` to go home — it pushes a *new* instance of the route and silently stacks duplicate screens. Instead:
+    *   To pop one screen (e.g. Home after deleting a session), use `router.back()`.
+    *   To return to Home from an arbitrary depth (e.g. finishing/discarding a workout, which may have been launched from `plans/[id]` rather than Home), use `router.dismissAll()` — it pops the stack back to its first screen. Guard with `router.canDismiss()` and fall back to `router.navigate('/')`. See `goHome()` in `app/workout/active.tsx`.
+
+---
+
+## 4. App Architecture & Directory Structure
+
+```text
+├── app/
+│   ├── _layout.tsx           # Root layout, ThemeProvider (DarkTheme), Stack definitions
+│   ├── index.tsx             # Dashboard (Home): Start Workout, Plans, 5 recent sessions
+│   ├── history.tsx           # Training History: Aggregate stats + full session list
+│   ├── exercises/
+│   │   ├── index.tsx         # Browse/search all exercises (search + muscle filter)
+│   │   └── [id].tsx          # Exercise detail (instructions, PRs, full history)
+│   ├── plans/
+│   │   ├── create.tsx        # Builder for new Training Plans (name + target sets)
+│   │   └── [id].tsx          # View/edit a plan, Delete Plan, Start Workout
+│   └── workout/
+│       ├── [id].tsx          # View completed session details / delete session
+│       ├── active.tsx        # Active session tracker (timer, sets, reps, inputs)
+│       └── select.tsx        # Modal to browse EXERCISE_LIBRARY & add to pendingExercises
+├── components/
+│   ├── ExerciseListItem.tsx  # Shared exercise row (name, tags, chevron)
+│   ├── PlanExerciseEditor.tsx # Shared plan exercise block (target set rows, add/remove set)
+│   └── SetValueInput.tsx     # Numeric set field (weight/reps/duration) w/ clear-on-focus
+├── constants/
+│   ├── theme.ts              # UI tokens (Colors, Spacing) & ALL core TS interfaces
+│   ├── set-values.ts         # What counts as an "empty" set value + plan-set normalizer
+│   └── exercise-library.json # Raw external exercise dataset
+├── hooks/
+│   ├── use-workout.tsx       # Global State Context + AsyncStorage persistence
+│   ├── use-plan-editor.ts    # Shared plan form state (create + edit screens)
+│   └── use-workout-store.ts  # Adapts external JSON into app's Exercise[] shape
+```
+
+### Navigation Presentation Notes
+*   **Modals:** `/workout/select` and `/plans/create` use modal presentation. `/workout/active` uses `fullScreenModal` (`headerShown: false`).
+*   **Unregistered Routes:** `/workout/[id]`, `/plans/[id]`, `/history`, `/exercises`, `/exercises/[id]` are dynamically pushed without strict registration in `_layout.tsx`'s `<Stack>`, setting their titles via inline `<Stack.Screen options={{ title: ... }} />`.
+*   **Typed Routes are ON:** `app.json` enables `experiments.typedRoutes`, so dynamic pushes must use the object form — `router.push({ pathname: '/plans/[id]', params: { id } })` — not a template literal.
+
+---
+
+## 5. Core Data Types Reference
+*(Note: Always check `constants/theme.ts` for the latest implementation)*
+
+```ts
+export type ExerciseType = 'strength' | 'cardio';
+
+export interface Exercise {
+  id: string;
+  name: string;
+  type: ExerciseType;
+  icon: string;
+  primaryMuscle: string;
+  secondaryMuscles: string[];
+  instructions?: string[];
+}
+
+export interface SetEntry {
+  id: string;
+  weight?: number;    // for strength
+  reps?: number;      // for strength
+  duration?: number;  // for cardio (seconds)
+  distance?: number;  // for cardio (km) - pending UI implementation
+  isCompleted: boolean;
+}
+
+export interface SessionExercise {
+  id: string;
+  exerciseId: string;
+  sets: SetEntry[];
+}
+
+// A plan's target set - SetEntry minus the runtime-only `isCompleted`
+export interface PlanSet {
+  id: string;
+  weight?: number;    // target for strength
+  reps?: number;      // target for strength
+  duration?: number;  // target for cardio (seconds)
+  distance?: number;  // target for cardio (km) - pending UI implementation
+}
+
+export interface PlanExercise {
+  id: string;
+  exerciseId: string;
+  sets: PlanSet[];
+}
+
+export interface TrainingPlan {
+  id: string;
+  name: string;
+  exercises: PlanExercise[];
+}
+
+export interface WorkoutSession {
+  id: string;
+  date: string;
+  duration: number; // seconds
+  planId?: string;
+  exercises: SessionExercise[];
+}
+```
+
+---
+
+## 6. Known Patterns & Gotchas (Crucial)
+
+*   **`pendingExercises` is a shared scratch buffer:** Both the plan editors and "Add exercise mid-workout" write to this via `addPendingExercise`. The consumer is responsible for draining/clearing it. `active.tsx` and `use-plan-editor.ts` move them into their own state and clear it; `index.tsx` clears it defensively on Home focus.
+*   **Plans carry targets, not just exercise ids:** A `TrainingPlan` owns full `PlanExercise[] → PlanSet[]`. Starting a plan therefore does **not** go through `pendingExercises` (that would drop the targets): `startPlan(plan)` only arms `activePlanId`, and `active.tsx` reads the plan off `plans` in its mount effect and copies each `PlanSet` into `activeWorkout` with `_isSuggested: true`.
+*   **`_isSuggested` sets are placeholders, not logged work:** They render greyed out and `handleFinish` discards any that the user never edited or ticked off. This is what keeps a plan's targets from being silently saved as if they'd been performed.
+*   **Empty means `undefined`, never `0`:** `weight`/`reps`/`duration` are optional everywhere for a reason. Never initialize a new `PlanSet` or `SetEntry` with `0` — a stored `0` reads as a deliberate target and suppresses the history lookup, which is exactly the bug where plan-started workouts opened full of zeroes. Use `isEmptySetValue()` from `constants/set-values.ts` for the check (it treats `0`, `null` and `undefined` alike) and `normalizePlanSet()` to strip zeroes before persisting a plan.
+*   **A plan's targets are a partial override, not a replacement:** `buildSetsFromPlan()` in `active.tsx` fills each field from the plan only when the plan actually prescribes it, and falls back to `getSuggestedSet()` otherwise. Build the sets in index order — `getSuggestedSet`'s second fallback reads the preceding set.
+*   **Legacy plan migration:** `use-workout.tsx` runs `migratePlans()` on load to rehydrate plans persisted under the old `exerciseIds: string[]` shape. Keep it as long as old installs may exist.
+*   **One editor, two screens:** `plans/create.tsx` and `plans/[id].tsx` share all form state via `usePlanEditor()` and all row UI via `<PlanExerciseEditor />`. Add plan-editing features there, not in either screen.
+*   **`sessions` array is Newest-First:** `saveSession` *prepends* (`[session, ...prev]`). Do not re-sort it if you need the most recent sessions; just slice from the front.
+*   **Initialization Effects:** "Initialize if empty" effects must run ONCE on mount. Do not put the state they update (like `activeWorkout`) in the dependency array, otherwise clearing the state on finish/discard will re-trigger the effect and silently create a blank workout. Use functional `setState`.
+*   **Adapter Pattern for Exercise Data:** `constants/exercise-library.json` is raw and external. `hooks/use-workout-store.ts` maps it to the app's `Exercise` interface. Nothing else should import the raw JSON directly.
+*   **DRY UI Components:** Do not duplicate the exercise-row UI. Use `<ExerciseListItem />` anytime an exercise needs to be listed with its tags and a chevron.
+*   **Never bind a raw `TextInput` straight to a numeric set value:** `value={n.toString()}` renders unlogged values as a literal `"0"`, and typing then *appends* to it (tap "0", type "8", get 80 or 08). Use `<SetValueInput />` — in both the active workout and the plan editor — which keeps a local string draft, shows the `-` placeholder when the value is empty, clears on focus so the first keystroke replaces the value, and only ever commits a parsed number (never `NaN`).
+
+---
+
+## 7. Current Status & Known Issues (Follow-ups)
+*   **Data Validation:** `constants/exercise-library.json` must remain strict JSON (no trailing commas), as a single error breaks the entire import.
+*   **Cardio UI Missing Feature:** `SetEntry.distance` (km) exists in types but is not yet exposed in the Active Workout UI (which currently only logs duration + reps for cardio).
+*   **String Matching Fragility:** `app/history.tsx` max-lift stats currently match exercises by exact `name` strings (`"Power Cleans"`, `"Back Squats"`). This needs to be refactored to match by exercise `id` instead to avoid issues with dataset naming convention variations.
+
+*Please keep all these rules in mind when assisting with this project!*

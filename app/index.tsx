@@ -7,7 +7,7 @@ import { useWorkout } from "../hooks/use-workout";
 
 export default function Index() {
   const router = useRouter();
-  const { plans, sessions, clearPending, setPendingFromPlan, activeWorkout } = useWorkout();
+  const { plans, sessions, clearPending, activeWorkout } = useWorkout();
 
   useFocusEffect(
     useCallback(() => {
@@ -17,11 +17,6 @@ export default function Index() {
 
   const startCustomWorkout = () => {
     clearPending();
-    router.push('/workout/active');
-  };
-
-  const startFromPlan = (plan: any) => {
-    setPendingFromPlan(plan);
     router.push('/workout/active');
   };
 
@@ -69,13 +64,21 @@ export default function Index() {
           </View>
         ) : (
           plans.map(plan => (
-            <TouchableOpacity 
-              key={plan.id} 
+            // Opens the plan detail screen (view/edit/delete) - starting the
+            // workout is an explicit action from there, not a side effect of
+            // tapping the card.
+            <TouchableOpacity
+              key={plan.id}
               style={styles.planCard}
-              onPress={() => startFromPlan(plan)}
+              onPress={() => router.push({ pathname: '/plans/[id]', params: { id: plan.id } })}
             >
-              <Text style={styles.planName}>{plan.name}</Text>
-              <Text style={styles.planDetails}>{plan.exerciseIds.length} Exercises</Text>
+              <View style={styles.planRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.planName}>{plan.name}</Text>
+                  <Text style={styles.planDetails}>{plan.exercises.length} Exercises</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={Colors.border} />
+              </View>
             </TouchableOpacity>
           ))
         )}
@@ -197,6 +200,11 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: BorderRadius.md,
     marginBottom: Spacing.sm,
+  },
+  planRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   planName: {
     color: Colors.text,

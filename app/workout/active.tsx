@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { ActiveSetEntry, BorderRadius, Colors, SetEntry, Spacing } from "../../constants/theme";
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SetValueInput } from "../../components/SetValueInput";
+import { isEmptySetValue } from "../../constants/set-values";
+import { ActiveSetEntry, BorderRadius, Colors, PlanSet, SetEntry, Spacing } from "../../constants/theme";
 import { useWorkout } from "../../hooks/use-workout";
 
 export default function ActiveWorkout() {
@@ -15,41 +17,74 @@ export default function ActiveWorkout() {
     setActiveWorkout,
     activePlanId,
     clearPending,
-    exercises
+    exercises,
+    plans
   } = useWorkout();
   
   const [elapsed, setElapsed] = useState(0);
   const sessionExercises = activeWorkout?.exercises || [];
   
+  // Values are carried across as-is (including `undefined`) rather than being
+  // coerced to 0 - an empty field must stay empty so it renders as "-".
+  // `isSuggested` is only true once there's actually something to suggest.
+  const asSuggestion = (values: Pick<SetEntry, 'weight' | 'reps' | 'duration'>) => ({
+    ...values,
+    isSuggested: !isEmptySetValue(values.weight)
+      || !isEmptySetValue(values.reps)
+      || !isEmptySetValue(values.duration),
+  });
+
   // Helper to find historical sets for a given exercise index-by-index
   const getSuggestedSet = (exerciseId: string, setIdx: number, currentSets: SetEntry[]) => {
     // 1. Search workout history for the last occurrence of this exercise
     for (const session of sessions) {
       const pastExercise = session.exercises.find(e => e.exerciseId === exerciseId);
       if (pastExercise && pastExercise.sets[setIdx]) {
-        return {
-          weight: pastExercise.sets[setIdx].weight || 0,
-          reps: pastExercise.sets[setIdx].reps || 0,
-          duration: pastExercise.sets[setIdx].duration || 0,
-          isSuggested: true,
-        };
+        const pastSet = pastExercise.sets[setIdx];
+        return asSuggestion({
+          weight: pastSet.weight,
+          reps: pastSet.reps,
+          duration: pastSet.duration,
+        });
       }
     }
 
     // 2. Fallback: If no history exists, use the previous set in the current session
     const prevSet = currentSets[setIdx - 1];
     if (prevSet) {
-      return {
-        weight: prevSet.weight || 0,
-        reps: prevSet.reps || 0,
-        duration: prevSet.duration || 0,
-        isSuggested: true,
-      };
+      return asSuggestion({
+        weight: prevSet.weight,
+        reps: prevSet.reps,
+        duration: prevSet.duration,
+      });
     }
 
-    // 3. Absolute default
-    return { weight: 0, reps: 0, duration: 0, isSuggested: false };
+    // 3. Absolute default - nothing to go on, leave the fields empty
+    return asSuggestion({});
   };
+
+  // Lays a plan's predefined sets out as `_isSuggested` placeholders: they render
+  // greyed out and, like any untouched suggestion, get dropped on Finish unless
+  // the user edits or ticks them off.
+  //
+  // A plan only overrides the fields it actually prescribes. Every target it
+  // leaves empty falls back to the same history lookup an ad-hoc exercise gets,
+  // so a plan that just says "Back Squats x 3 sets" opens pre-filled with last
+  // session's numbers instead of a wall of zeroes. Sets are built up in order
+  // because getSuggestedSet's second fallback reads the preceding set.
+  const buildSetsFromPlan = (exerciseId: string, planSets: PlanSet[]): ActiveSetEntry[] =>
+    planSets.reduce<ActiveSetEntry[]>((sets, planSet, setIdx) => {
+      const suggestion = getSuggestedSet(exerciseId, setIdx, sets);
+      sets.push({
+        id: Math.random().toString(36).substring(2, 9),
+        weight: isEmptySetValue(planSet.weight) ? suggestion.weight : planSet.weight,
+        reps: isEmptySetValue(planSet.reps) ? suggestion.reps : planSet.reps,
+        duration: isEmptySetValue(planSet.duration) ? suggestion.duration : planSet.duration,
+        isCompleted: false,
+        _isSuggested: true,
+      });
+      return sets;
+    }, []);
 
   // Initialize a new active workout once when this screen mounts, if one doesn't
   // already exist. This uses the functional setState form + an empty dependency
@@ -57,11 +92,17 @@ export default function ActiveWorkout() {
   // Finish/Discard set activeWorkout to null on the way out (which previously
   // caused a brand-new empty workout to be silently recreated behind them).
   useEffect(() => {
+    const plan = activePlanId ? plans.find(p => p.id === activePlanId) : undefined;
+
     setActiveWorkout(prev => prev ?? {
       id: Math.random().toString(36).substring(2, 9),
       startTime: Date.now(),
       planId: activePlanId || undefined,
-      exercises: [],
+      exercises: (plan?.exercises ?? []).map(planEx => ({
+        id: Math.random().toString(36).substring(2, 9),
+        exerciseId: planEx.exerciseId,
+        sets: buildSetsFromPlan(planEx.exerciseId, planEx.sets),
+      })),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -106,6 +147,19 @@ export default function ActiveWorkout() {
     }, 1000);
     return () => clearInterval(interval);
   }, [activeWorkout?.startTime]);
+
+  // Finishing or discarding always lands on the dashboard, even when the
+  // workout was launched from a plan (index -> plans/[id] -> active), where a
+  // plain back() would drop the user on the plan screen instead.
+  // dismissAll() pops the stack back to its first screen (Home) rather than
+  // pushing a second copy of it the way replace('/') would.
+  const goHome = () => {
+    if (router.canDismiss()) {
+      router.dismissAll();
+    } else {
+      router.navigate('/');
+    }
+  };
 
   const formatTime = (totalSeconds: number) => {
     const hrs = Math.floor(totalSeconds / 3600);
@@ -207,7 +261,7 @@ export default function ActiveWorkout() {
             style: "destructive",
             onPress: () => {
               setActiveWorkout(null);
-              router.back();
+              goHome();
             }
           }
         ]
@@ -260,7 +314,7 @@ export default function ActiveWorkout() {
               text: "OK",
               onPress: () => {
                 setActiveWorkout(null);
-                router.back();
+                goHome();
               }
             }
           ]
@@ -275,7 +329,7 @@ export default function ActiveWorkout() {
         exercises: cleanedExercises,
       });
       setActiveWorkout(null);
-      router.back();
+      goHome();
     };
 
     // Trigger the appropriate alert based on the validation check
@@ -311,7 +365,7 @@ export default function ActiveWorkout() {
           style: "destructive",
           onPress: () => {
             setActiveWorkout(null);
-            router.back();
+            goHome();
           }
         }
       ]
@@ -371,35 +425,20 @@ export default function ActiveWorkout() {
                     <Text style={styles.setText}>{setIdx + 1}</Text>
                     
                     {/* Main Value Input (Weight / Duration) */}
-                    <TextInput
-                      style={[
-                        styles.setInput, 
-                        set._isSuggested && styles.suggestedInputText
-                      ]}
-                      keyboardType="numeric"
-                      placeholder="-"
-                      placeholderTextColor={Colors.textSecondary}
-                      value={mainVal !== undefined && mainVal !== null ? mainVal.toString() : ''}
-                      onChangeText={(val) => {
-                        const numVal = parseFloat(val);
-                        updateSet(exIdx, setIdx, isCardio ? 'duration' : 'weight', isNaN(numVal) ? 0 : numVal);
-                      }}
+                    <SetValueInput
+                      value={mainVal}
+                      allowDecimal={!isCardio}
+                      isSuggested={set._isSuggested}
+                      onChangeValue={(val) =>
+                        updateSet(exIdx, setIdx, isCardio ? 'duration' : 'weight', val)
+                      }
                     />
 
                     {/* Reps Input */}
-                    <TextInput
-                      style={[
-                        styles.setInput, 
-                        set._isSuggested && styles.suggestedInputText
-                      ]}
-                      keyboardType="numeric"
-                      placeholder="-"
-                      placeholderTextColor={Colors.textSecondary}
-                      value={set.reps !== undefined && set.reps !== null ? set.reps.toString() : ''}
-                      onChangeText={(val) => {
-                        const numVal = parseInt(val);
-                        updateSet(exIdx, setIdx, 'reps', isNaN(numVal) ? 0 : numVal);
-                      }}
+                    <SetValueInput
+                      value={set.reps}
+                      isSuggested={set._isSuggested}
+                      onChangeValue={(val) => updateSet(exIdx, setIdx, 'reps', val)}
                     />
 
                     <TouchableOpacity 
@@ -519,18 +558,6 @@ const styles = StyleSheet.create({
     color: Colors.text,
     textAlign: 'center',
     fontWeight: '600',
-  },
-  setInput: {
-    flex: 1,
-    backgroundColor: Colors.card,
-    color: Colors.text,
-    textAlign: 'center',
-    padding: 8,
-    borderRadius: 8,
-    fontSize: 16,
-  },
-  suggestedInputText: {
-    color: Colors.textSecondary, // Renders pre-filled suggestions in gray/light-gray
   },
   checkButton: {
     width: 40,
