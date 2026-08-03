@@ -69,6 +69,7 @@ When asked to generate or modify code, you **MUST** strictly adhere to the follo
 │   ├── use-workout.tsx       # Global State Context + AsyncStorage persistence
 │   ├── use-settings.tsx      # Global Settings Context + AsyncStorage persistence
 │   ├── use-rest-timer.ts     # Rest countdown (deadline-based, vibrates on zero)
+│   ├── use-focus-scroll.ts   # Scrolls a focused input's whole block into view
 │   ├── use-plan-editor.ts    # Shared plan form state (create + edit screens)
 │   └── use-workout-store.ts  # Adapts external JSON into app's Exercise[] shape
 ```
@@ -171,6 +172,7 @@ export interface WorkoutSession {
 *   **Safe areas come from `useSafeAreaInsets()`, never a constant:** `SafeAreaProvider` wraps the app in `_layout.tsx`. Bottom-anchored footers use `Math.max(insets.bottom, Spacing.md)` and `workout/active.tsx` — a `headerShown: false` fullScreenModal that must inset itself — uses `insets.top`. A hardcoded `paddingTop: 60` was a guess at one device's notch. **Still to convert:** `plans/[id].tsx`, `settings.tsx`, `workout/[id].tsx` footers.
 *   **DRY UI Components:** Do not duplicate the exercise-row UI. Use `<ExerciseListItem />` anytime an exercise needs to be listed with its tags and a chevron.
 *   **Naming an exercise = linking to it:** Anywhere an exercise is named inside a workout, plan or logged session, render `<ExerciseNameLink exercise={...} />` rather than a bare `<Text>`. It drills into `/exercises/[id]` with `router.push()` (never `replace`/`back` — the screen underneath has to stay swipe-back-able) and falls back to plain text when the id no longer resolves, which happens whenever the library JSON is trimmed. **Pass typography only** (`fontSize`/`fontWeight`): the component owns its own row layout, so a caller style carrying `flex: 1` or `marginBottom` would land on the inner `Text` and break the row. Note RN's `flexShrink` defaults to `0`, which is why the component sets it explicitly — without it a long exercise name pushes its neighbouring trash icon off the row.
+*   **`SetEntry.id` is only unique within its exercise:** every exercise added through the picker starts with a set literally id'd `'1'` (see the `pendingExercises` effect in `active.tsx`), so two exercises in the same session collide. Fine as a React `key` (siblings only), but **never key a session-wide map by `set.id`** — combine it with the `SessionExercise.id`, or use the set index (sets are append-only in the active workout, so indices are stable). `useFocusScroll` keys its row measurements `${exerciseId}:${setIndex}` for exactly this reason.
 *   **Never bind a raw `TextInput` straight to a numeric set value:** `value={n.toString()}` renders unlogged values as a literal `"0"`, and typing then *appends* to it (tap "0", type "8", get 80 or 08). Use `<SetValueInput />` — in both the active workout and the plan editor — which keeps a local string draft, shows the `-` placeholder when the value is empty, clears on focus so the first keystroke replaces the value, and only ever commits a parsed number (never `NaN`).
 
 ---

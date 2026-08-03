@@ -10,6 +10,8 @@ interface SetValueInputProps {
   /** Renders greyed out - the value is a placeholder, not logged work. */
   isSuggested?: boolean;
   onChangeValue: (value: number) => void;
+  /** Fires alongside the internal clear-on-focus, never instead of it. */
+  onFocus?: () => void;
 }
 
 // Strip anything that isn't part of a number, and keep at most one decimal
@@ -37,6 +39,7 @@ export function SetValueInput({
   allowDecimal = false,
   isSuggested = false,
   onChangeValue,
+  onFocus,
 }: SetValueInputProps) {
   // null = not being edited; show the committed value. A non-null draft (including
   // "") is what the user currently has typed.
@@ -61,7 +64,10 @@ export function SetValueInput({
       placeholder="-"
       placeholderTextColor={Colors.textSecondary}
       value={draft ?? committed}
-      onFocus={() => setDraft('')}
+      onFocus={() => {
+        setDraft('');
+        onFocus?.();
+      }}
       onBlur={() => setDraft(null)}
       onChangeText={handleChangeText}
     />

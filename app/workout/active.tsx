@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../components/Button";
 import { ExerciseNameLink } from "../../components/ExerciseNameLink";
@@ -17,6 +17,7 @@ import {
 } from "../../constants/exercise-fields";
 import { isEmptySetValue } from "../../constants/set-values";
 import { ActiveSetEntry, Colors, PlanSet, SetEntry, Spacing } from "../../constants/theme";
+import { useFocusScroll } from "../../hooks/use-focus-scroll";
 import { useRestTimer } from "../../hooks/use-rest-timer";
 import { useSettings } from "../../hooks/use-settings";
 import { useWorkout } from "../../hooks/use-workout";
@@ -38,6 +39,15 @@ export default function ActiveWorkout() {
   const [elapsed, setElapsed] = useState(0);
   const insets = useSafeAreaInsets();
   const { settings } = useSettings();
+  // Focusing a set input pulls its whole exercise block into view rather than
+  // letting the keyboard snap to the single row and hide the exercise's name.
+  const {
+    scrollRef,
+    onViewportLayout,
+    measureBlock,
+    measureRow,
+    scrollToRow,
+  } = useFocusScroll();
   const {
     timeLeft: restTimeLeft,
     isActive: isResting,
@@ -429,86 +439,122 @@ export default function ActiveWorkout() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {sessionExercises.map((sessionEx, exIdx) => {
-          const exerciseInfo = exercises.find(e => e.id === sessionEx.exerciseId);
-          const fields = getSetFields(exerciseInfo?.category);
-          return (
-            <View key={sessionEx.id} style={styles.exerciseContainer}>
-              <View style={styles.exerciseHeader}>
-                <ExerciseNameLink
-                  exercise={exerciseInfo}
-                  style={styles.exerciseTitle}
-                  iconSize={18}
-                />
-                <TouchableOpacity onPress={() => removeExercise(exIdx)}>
-                  <Ionicons name="trash-outline" size={20} color={Colors.error} />
+      {/* Only the scroll area avoids the keyboard. Its bottom edge IS the screen
+          bottom (the rest bar below it is absolutely positioned), so KAV's own
+          frame measurement already accounts for the header - no
+          keyboardVerticalOffset needed. */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardAvoider}
+      >
+        <ScrollView
+          ref={scrollRef}
+          // Height of the visible area, which shrinks as the keyboard opens -
+          // useFocusScroll needs it to know whether a block fits above it.
+          onLayout={onViewportLayout}
+          contentContainerStyle={styles.scrollContent}
+          // A tap on a set's checkmark, "+ Add Set" or "Add Exercise" fires
+          // straight away instead of being swallowed as a keyboard dismiss.
+          // Safe here because <SetValueInput /> commits on every keystroke, so
+          // there's no pending value waiting on blur to be saved.
+          keyboardShouldPersistTaps="handled"
+          // Swipe the keyboard away: iOS can track the finger, Android can't.
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        >
+          {sessionExercises.map((sessionEx, exIdx) => {
+            const exerciseInfo = exercises.find(e => e.id === sessionEx.exerciseId);
+            const fields = getSetFields(exerciseInfo?.category);
+            return (
+              <View
+                key={sessionEx.id}
+                style={styles.exerciseContainer}
+                onLayout={measureBlock(sessionEx.id)}
+              >
+                <View style={styles.exerciseHeader}>
+                  <ExerciseNameLink
+                    exercise={exerciseInfo}
+                    style={styles.exerciseTitle}
+                    iconSize={18}
+                  />
+                  <TouchableOpacity onPress={() => removeExercise(exIdx)}>
+                    <Ionicons name="trash-outline" size={20} color={Colors.error} />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Columns are driven by the exercise's category: weight/reps for
+                    lifts, time/distance for cardio, time alone for stretches,
+                    reps alone for plyometrics. A single-field exercise gets a
+                    spacer so its input stays the same width as everything else. */}
+                <View style={styles.setLabels}>
+                  <Text style={[styles.label, { width: 40 }]}>Set</Text>
+                  {fields.map(field => (
+                    <Text key={field} style={[styles.label, { flex: 1 }]}>
+                      {SET_FIELD_LABELS[field]}
+                    </Text>
+                  ))}
+                  {fields.length === 1 && <View style={{ flex: 1 }} />}
+                  <View style={{ width: 40 }} />
+                </View>
+
+                {sessionEx.sets.map((set, setIdx) => {
+                  return (
+                    <View
+                      key={set.id}
+                      style={styles.setRow}
+                      // Keyed by index, not set.id - ids aren't unique across
+                      // exercises (new ones all start at '1'). Sets are only
+                      // ever appended here, so indices stay put.
+                      onLayout={measureRow(sessionEx.id, setIdx)}
+                    >
+                      <Text style={styles.setText}>{setIdx + 1}</Text>
+
+                      {fields.map(field => (
+                        <SetValueInput
+                          key={field}
+                          value={set[field]}
+                          allowDecimal={SET_FIELD_ALLOWS_DECIMAL[field]}
+                          isSuggested={set._isSuggested}
+                          onChangeValue={(val) => updateSet(exIdx, setIdx, field, val)}
+                          onFocus={() => scrollToRow(sessionEx.id, setIdx)}
+                        />
+                      ))}
+                      {fields.length === 1 && <View style={{ flex: 1 }} />}
+
+                      <TouchableOpacity
+                        onPress={() => toggleSetCompleted(exIdx, setIdx, set.isCompleted)}
+                        style={styles.checkButton}
+                      >
+                        <Ionicons
+                          name={set.isCompleted ? "checkmark-circle" : "ellipse-outline"}
+                          size={24}
+                          color={set.isCompleted ? Colors.primary : Colors.border}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })}
+
+                <TouchableOpacity style={styles.addSetButton} onPress={() => addSet(exIdx)}>
+                  <Text style={styles.addSetText}>+ Add Set</Text>
                 </TouchableOpacity>
               </View>
-              
-              {/* Columns are driven by the exercise's category: weight/reps for
-                  lifts, time/distance for cardio, time alone for stretches,
-                  reps alone for plyometrics. A single-field exercise gets a
-                  spacer so its input stays the same width as everything else. */}
-              <View style={styles.setLabels}>
-                <Text style={[styles.label, { width: 40 }]}>Set</Text>
-                {fields.map(field => (
-                  <Text key={field} style={[styles.label, { flex: 1 }]}>
-                    {SET_FIELD_LABELS[field]}
-                  </Text>
-                ))}
-                {fields.length === 1 && <View style={{ flex: 1 }} />}
-                <View style={{ width: 40 }} />
-              </View>
+            );
+          })}
 
-              {sessionEx.sets.map((set, setIdx) => {
-                return (
-                  <View key={set.id} style={styles.setRow}>
-                    <Text style={styles.setText}>{setIdx + 1}</Text>
+          <Button
+            title="Add Exercise"
+            variant="secondary"
+            icon="add"
+            onPress={() => router.push('/workout/select')}
+            style={styles.addExerciseButton}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
 
-                    {fields.map(field => (
-                      <SetValueInput
-                        key={field}
-                        value={set[field]}
-                        allowDecimal={SET_FIELD_ALLOWS_DECIMAL[field]}
-                        isSuggested={set._isSuggested}
-                        onChangeValue={(val) => updateSet(exIdx, setIdx, field, val)}
-                      />
-                    ))}
-                    {fields.length === 1 && <View style={{ flex: 1 }} />}
-
-                    <TouchableOpacity
-                      onPress={() => toggleSetCompleted(exIdx, setIdx, set.isCompleted)}
-                      style={styles.checkButton}
-                    >
-                      <Ionicons 
-                        name={set.isCompleted ? "checkmark-circle" : "ellipse-outline"} 
-                        size={24} 
-                        color={set.isCompleted ? Colors.primary : Colors.border} 
-                      />
-                    </TouchableOpacity>
-                  </View>
-                );
-              })}
-
-              <TouchableOpacity style={styles.addSetButton} onPress={() => addSet(exIdx)}>
-                <Text style={styles.addSetText}>+ Add Set</Text>
-              </TouchableOpacity>
-            </View>
-          );
-        })}
-
-        <Button
-          title="Add Exercise"
-          variant="secondary"
-          icon="add"
-          onPress={() => router.push('/workout/select')}
-          style={styles.addExerciseButton}
-        />
-      </ScrollView>
-
-      {/* Floats over the scroll content. Finish/Discard live in the header on
-          this screen, so the bottom edge is free. */}
+      {/* Floats over the scroll content, outside the KeyboardAvoidingView, so it
+          stays anchored to the true bottom edge instead of being shoved around
+          when the keyboard opens. Finish/Discard live in the header on this
+          screen, so the bottom edge is free. */}
       <RestTimerBar timeLeft={restTimeLeft} isActive={isResting} onSkip={stopRest} />
     </View>
   );
@@ -537,11 +583,16 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     fontSize: 14,
   },
+  keyboardAvoider: {
+    flex: 1,
+  },
   scrollContent: {
     padding: Spacing.md,
     // Clears the floating rest timer bar (~60pt tall, offset Spacing.xl from
-    // the bottom) so it can never sit on top of the last row or Add Exercise.
-    paddingBottom: 120,
+    // the bottom) so it can never sit on top of the last row or Add Exercise,
+    // and gives the last set row enough slack to scroll clear of the keyboard
+    // once KeyboardAvoidingView has shortened the visible area.
+    paddingBottom: Spacing.xl * 4,
   },
   exerciseContainer: {
     marginBottom: Spacing.xl,
