@@ -67,6 +67,8 @@ When asked to generate or modify code, you **MUST** strictly adhere to the follo
 │   └── exercise-library.json # Raw external exercise dataset
 ├── services/
 │   └── cloud-sync.ts         # Cloud backup seam (MOCKED) + merge reconciliation
+├── utils/
+│   └── warmup-calculator.ts  # Pure warm-up ramp math (% progression, 2.5kg plate rounding)
 ├── hooks/
 │   ├── use-auth.tsx          # Global Auth Context (Apple/Google) + session persistence
 │   ├── use-workout.tsx       # Global State Context + AsyncStorage persistence

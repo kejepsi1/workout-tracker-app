@@ -14,9 +14,11 @@ import {
   SET_FIELD_LABELS,
   SetField,
   SetValues,
+  supportsWarmupSets,
 } from "../../constants/exercise-fields";
 import { isEmptySetValue } from "../../constants/set-values";
 import { ActiveSetEntry, Colors, PlanSet, SetEntry, Spacing } from "../../constants/theme";
+import { generateWarmupSets } from "../../utils/warmup-calculator";
 import { useFocusScroll } from "../../hooks/use-focus-scroll";
 import { useRestTimer } from "../../hooks/use-rest-timer";
 import { useSettings } from "../../hooks/use-settings";
@@ -231,6 +233,64 @@ export default function ActiveWorkout() {
         ),
       };
     });
+  };
+
+  // Prepends a generated warm-up ramp to an exercise.
+  //
+  // Marked `_isSuggested` like a plan's targets: these are prescribed, not
+  // performed. That greys them out and lets handleFinish drop any the user
+  // never ticked off, so a ramp they skipped is never saved as real work.
+  const applyWarmupSets = (exerciseIndex: number, input?: string) => {
+    // Some locales type a decimal comma; parseFloat would stop at it.
+    const targetWeight = parseFloat((input ?? '').trim().replace(',', '.'));
+    const warmupSets = generateWarmupSets(targetWeight);
+
+    if (warmupSets.length === 0) {
+      Alert.alert(
+        "Invalid Weight",
+        "Enter a working weight above 0 to generate warm-up sets."
+      );
+      return;
+    }
+
+    const newSets: ActiveSetEntry[] = warmupSets.map(({ weight, reps }) => ({
+      id: Math.random().toString(36).substring(2, 9),
+      weight,
+      reps,
+      isCompleted: false,
+      _isSuggested: true,
+    }));
+
+    setActiveWorkout(prev => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        exercises: prev.exercises.map((ex, i) =>
+          // Prepended, never merged: existing sets are carried through
+          // untouched, so anything already logged or ticked off survives.
+          i === exerciseIndex ? { ...ex, sets: [...newSets, ...ex.sets] } : ex
+        ),
+      };
+    });
+  };
+
+  // Alert.prompt is iOS-only - on Android it is a silent no-op, which is why
+  // the button that calls this is gated on the platform.
+  const handleWarmup = (exerciseIndex: number, exerciseName: string) => {
+    Alert.prompt(
+      "Warm-Up Sets",
+      `Target working weight for ${exerciseName}? Warm-up sets will be added before your working sets.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Generate",
+          onPress: (value?: string) => applyWarmupSets(exerciseIndex, value),
+        },
+      ],
+      'plain-text',
+      '',
+      'numeric'
+    );
   };
 
   const removeExercise = (exerciseIndex: number) => {
@@ -476,9 +536,27 @@ export default function ActiveWorkout() {
                     style={styles.exerciseTitle}
                     iconSize={18}
                   />
-                  <TouchableOpacity onPress={() => removeExercise(exIdx)}>
-                    <Ionicons name="trash-outline" size={20} color={Colors.error} />
-                  </TouchableOpacity>
+                  {/* Grouped so the header stays a two-part row (name | actions)
+                      rather than letting space-between spread three children. */}
+                  <View style={styles.exerciseActions}>
+                    {/* Only for loaded, rep-counted lifts - a ramp is meaningless
+                        for a stretch or a run. Gated on iOS because the prompt
+                        it opens does nothing on Android. */}
+                    {Platform.OS === 'ios' && supportsWarmupSets(exerciseInfo?.category) && (
+                      <TouchableOpacity
+                        onPress={() => handleWarmup(exIdx, exerciseInfo?.name ?? 'this exercise')}
+                        accessibilityRole="button"
+                        accessibilityLabel="Add warm-up sets"
+                        // Reaches the 44pt target without boxing the icon.
+                        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                      >
+                        <Ionicons name="flame-outline" size={20} color={Colors.primary} />
+                      </TouchableOpacity>
+                    )}
+                    <TouchableOpacity onPress={() => removeExercise(exIdx)}>
+                      <Ionicons name="trash-outline" size={20} color={Colors.error} />
+                    </TouchableOpacity>
+                  </View>
                 </View>
 
                 {/* Columns are driven by the exercise's category: weight/reps for
@@ -502,8 +580,11 @@ export default function ActiveWorkout() {
                       key={set.id}
                       style={styles.setRow}
                       // Keyed by index, not set.id - ids aren't unique across
-                      // exercises (new ones all start at '1'). Sets are only
-                      // ever appended here, so indices stay put.
+                      // exercises (new ones all start at '1'). Indices are no
+                      // longer stable now that warm-up sets prepend, but that's
+                      // safe: prepending shifts every following row's y, so
+                      // onLayout re-fires and re-keys the measurements. Set
+                      // count only grows, so no stale keys are left behind.
                       onLayout={measureRow(sessionEx.id, setIdx)}
                     >
                       <Text style={styles.setText}>{setIdx + 1}</Text>
@@ -607,6 +688,11 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
     color: Colors.text,
+  },
+  exerciseActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
   },
   setLabels: {
     flexDirection: 'row',

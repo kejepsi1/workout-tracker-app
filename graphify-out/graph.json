@@ -340,8 +340,8 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "ref_expo_apple_authentication",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "expo-apple-authentication"
     },
     {
@@ -384,30 +384,30 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_layout",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 4,
+      "community_name": "use-workout.tsx",
       "norm_label": "_layout.tsx"
     },
     {
       "label": "RootNavigator()",
       "file_type": "code",
       "source_file": "app/_layout.tsx",
-      "source_location": "L16",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "app_layout_rootnavigator",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 4,
+      "community_name": "use-workout.tsx",
       "norm_label": "rootnavigator()"
     },
     {
       "label": "RootLayout()",
       "file_type": "code",
       "source_file": "app/_layout.tsx",
-      "source_location": "L81",
+      "source_location": "L111",
       "_origin": "ast",
       "id": "app_layout_rootlayout",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 4,
+      "community_name": "use-workout.tsx",
       "norm_label": "rootlayout()"
     },
     {
@@ -472,8 +472,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "app_exercises_index_exerciselibrary",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "exerciselibrary()"
     },
     {
@@ -582,8 +582,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_login",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "login.tsx"
     },
     {
@@ -593,8 +593,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "app_login_loginscreen",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "loginscreen()"
     },
     {
@@ -604,8 +604,8 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "app_login_styles",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "styles"
     },
     {
@@ -615,8 +615,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_plans_id",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "plans/[id].tsx"
     },
     {
@@ -626,8 +626,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "app_plans_id_plandetail",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "plandetail()"
     },
     {
@@ -637,8 +637,8 @@
       "source_location": "L173",
       "_origin": "ast",
       "id": "app_plans_id_styles",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "styles"
     },
     {
@@ -648,8 +648,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_plans_create",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "create.tsx"
     },
     {
@@ -659,8 +659,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "app_plans_create_createplan",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "createplan()"
     },
     {
@@ -670,8 +670,8 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "app_plans_create_styles",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "styles"
     },
     {
@@ -799,7 +799,7 @@
       "label": "ActiveWorkout()",
       "file_type": "code",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L25",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "app_workout_active_activeworkout",
       "community": 0,
@@ -810,7 +810,7 @@
       "label": "styles",
       "file_type": "code",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L563",
+      "source_location": "L644",
       "_origin": "ast",
       "id": "app_workout_active_styles",
       "community": 0,
@@ -835,8 +835,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "app_workout_select_exerciseselect",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "exerciseselect()"
     },
     {
@@ -857,8 +857,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "components_button",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "button.tsx"
     },
     {
@@ -868,8 +868,8 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "components_button_buttonvariant",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "buttonvariant"
     },
     {
@@ -879,8 +879,8 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "components_button_buttonsize",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "buttonsize"
     },
     {
@@ -890,8 +890,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "components_button_buttonprops",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "buttonprops"
     },
     {
@@ -901,8 +901,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "components_button_variant_containers",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "variant_containers"
     },
     {
@@ -912,8 +912,8 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "components_button_variant_foregrounds",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "variant_foregrounds"
     },
     {
@@ -923,8 +923,8 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "components_button_button",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "button()"
     },
     {
@@ -934,8 +934,8 @@
       "source_location": "L106",
       "_origin": "ast",
       "id": "components_button_styles",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 1,
+      "community_name": "Button.tsx",
       "norm_label": "styles"
     },
     {
@@ -1033,8 +1033,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "components_planexerciseeditor",
-      "community": 0,
-      "community_name": "active.tsx",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "planexerciseeditor.tsx"
     },
     {
@@ -1044,8 +1044,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "components_planexerciseeditor_planexerciseeditorprops",
-      "community": 0,
-      "community_name": "active.tsx",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "planexerciseeditorprops"
     },
     {
@@ -1055,8 +1055,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "components_planexerciseeditor_planexerciseeditor",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "planexerciseeditor()"
     },
     {
@@ -1066,8 +1066,8 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "components_planexerciseeditor_styles",
-      "community": 0,
-      "community_name": "active.tsx",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "styles"
     },
     {
@@ -1291,10 +1291,21 @@
       "norm_label": "getsetfields()"
     },
     {
+      "label": "supportsWarmupSets()",
+      "file_type": "code",
+      "source_file": "constants/exercise-fields.ts",
+      "source_location": "L79",
+      "_origin": "ast",
+      "id": "constants_exercise_fields_supportswarmupsets",
+      "community": 0,
+      "community_name": "active.tsx",
+      "norm_label": "supportswarmupsets()"
+    },
+    {
       "label": "getPrimarySetField()",
       "file_type": "code",
       "source_file": "constants/exercise-fields.ts",
-      "source_location": "L73",
+      "source_location": "L88",
       "_origin": "ast",
       "id": "constants_exercise_fields_getprimarysetfield",
       "community": 0,
@@ -1305,7 +1316,7 @@
       "label": "pickSetFields()",
       "file_type": "code",
       "source_file": "constants/exercise-fields.ts",
-      "source_location": "L79",
+      "source_location": "L94",
       "_origin": "ast",
       "id": "constants_exercise_fields_picksetfields",
       "community": 0,
@@ -1316,7 +1327,7 @@
       "label": "formatSetValues()",
       "file_type": "code",
       "source_file": "constants/exercise-fields.ts",
-      "source_location": "L86",
+      "source_location": "L101",
       "_origin": "ast",
       "id": "constants_exercise_fields_formatsetvalues",
       "community": 0,
@@ -1451,8 +1462,8 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "constants_theme_planset",
-      "community": 0,
-      "community_name": "active.tsx",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "planset"
     },
     {
@@ -1462,8 +1473,8 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "constants_theme_planexercise",
-      "community": 0,
-      "community_name": "active.tsx",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "planexercise"
     },
     {
@@ -1473,8 +1484,8 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "constants_theme_trainingplan",
-      "community": 4,
-      "community_name": "use-workout.tsx",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "trainingplan"
     },
     {
@@ -1495,8 +1506,8 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "constants_theme_authproviderid",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "authproviderid"
     },
     {
@@ -1506,8 +1517,8 @@
       "source_location": "L99",
       "_origin": "ast",
       "id": "constants_theme_authuser",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "authuser"
     },
     {
@@ -1528,8 +1539,8 @@
       "source_location": "L125",
       "_origin": "ast",
       "id": "constants_theme_cloudbackup",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 4,
+      "community_name": "use-workout.tsx",
       "norm_label": "cloudbackup"
     },
     {
@@ -1539,8 +1550,8 @@
       "source_location": "L131",
       "_origin": "ast",
       "id": "constants_theme_activesetentry",
-      "community": 3,
-      "community_name": "theme.ts",
+      "community": 0,
+      "community_name": "active.tsx",
       "norm_label": "activesetentry"
     },
     {
@@ -1605,8 +1616,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "hooks_use_auth",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "use-auth.tsx"
     },
     {
@@ -1616,8 +1627,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "hooks_use_auth_google_sign_in_config",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "google_sign_in_config"
     },
     {
@@ -1627,8 +1638,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "hooks_use_auth_googlesigninmodule",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "googlesigninmodule"
     },
     {
@@ -1638,8 +1649,8 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "hooks_use_auth_loadgoogle",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "loadgoogle()"
     },
     {
@@ -1649,8 +1660,8 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "hooks_use_auth_authcontexttype",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "authcontexttype"
     },
     {
@@ -1660,8 +1671,8 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "hooks_use_auth_authcontext",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "authcontext"
     },
     {
@@ -1671,8 +1682,8 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "hooks_use_auth_readstoreduser",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "readstoreduser()"
     },
     {
@@ -1682,8 +1693,8 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "hooks_use_auth_verifywithbackend",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "verifywithbackend()"
     },
     {
@@ -1693,8 +1704,8 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "hooks_use_auth_authprovider",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 25,
+      "community_name": "use-auth.tsx",
       "norm_label": "authprovider()"
     },
     {
@@ -1704,8 +1715,8 @@
       "source_location": "L229",
       "_origin": "ast",
       "id": "hooks_use_auth_useauth",
-      "community": 6,
-      "community_name": "settings.tsx",
+      "community": 4,
+      "community_name": "use-workout.tsx",
       "norm_label": "useauth()"
     },
     {
@@ -1748,8 +1759,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "hooks_use_plan_editor",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "use-plan-editor.ts"
     },
     {
@@ -1759,8 +1770,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "hooks_use_plan_editor_createid",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "createid()"
     },
     {
@@ -1770,8 +1781,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "hooks_use_plan_editor_emptyset",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "emptyset()"
     },
     {
@@ -1781,8 +1792,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "hooks_use_plan_editor_useplaneditor",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "useplaneditor()"
     },
     {
@@ -2100,8 +2111,8 @@
       "source_location": "L319",
       "_origin": "ast",
       "id": "hooks_use_workout_useworkout",
-      "community": 1,
-      "community_name": "useWorkout",
+      "community": 3,
+      "community_name": "theme.ts",
       "norm_label": "useworkout()"
     },
     {
@@ -2386,7 +2397,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "package_dependencies_expo_apple_authentication",
-      "community": 25,
+      "community": 39,
       "community_name": "expo-apple-authentication",
       "norm_label": "expo-apple-authentication"
     },
@@ -2397,7 +2408,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "expo_apple_authentication",
-      "community": 25,
+      "community": 39,
       "community_name": "expo-apple-authentication",
       "norm_label": "expo-apple-authentication"
     },
@@ -3183,6 +3194,72 @@
       "norm_label": "expo-env.d.ts"
     },
     {
+      "label": "warmup-calculator.ts",
+      "file_type": "code",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "utils_warmup_calculator",
+      "community": 0,
+      "community_name": "active.tsx",
+      "norm_label": "warmup-calculator.ts"
+    },
+    {
+      "label": "PLATE_INCREMENT_KG",
+      "file_type": "code",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "utils_warmup_calculator_plate_increment_kg",
+      "community": 0,
+      "community_name": "active.tsx",
+      "norm_label": "plate_increment_kg"
+    },
+    {
+      "label": "WarmupSet",
+      "file_type": "code",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "utils_warmup_calculator_warmupset",
+      "community": 0,
+      "community_name": "active.tsx",
+      "norm_label": "warmupset"
+    },
+    {
+      "label": "WARMUP_PROGRESSION",
+      "file_type": "code",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "utils_warmup_calculator_warmup_progression",
+      "community": 0,
+      "community_name": "active.tsx",
+      "norm_label": "warmup_progression"
+    },
+    {
+      "label": "roundToPlate()",
+      "file_type": "code",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L33",
+      "_origin": "ast",
+      "id": "utils_warmup_calculator_roundtoplate",
+      "community": 0,
+      "community_name": "active.tsx",
+      "norm_label": "roundtoplate()"
+    },
+    {
+      "label": "generateWarmupSets()",
+      "file_type": "code",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L47",
+      "_origin": "ast",
+      "id": "utils_warmup_calculator_generatewarmupsets",
+      "community": 0,
+      "community_name": "active.tsx",
+      "norm_label": "generatewarmupsets()"
+    },
+    {
       "label": "CLAUDE.md",
       "file_type": "document",
       "source_file": "CLAUDE.md",
@@ -3263,7 +3340,7 @@
       "label": "Navigation Presentation Notes",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L80",
+      "source_location": "L82",
       "_origin": "ast",
       "id": "claude_navigation_presentation_notes",
       "community": 7,
@@ -3274,7 +3351,7 @@
       "label": "5. Core Data Types Reference",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L87",
+      "source_location": "L89",
       "_origin": "ast",
       "id": "claude_5_core_data_types_reference",
       "community": 7,
@@ -3285,7 +3362,7 @@
       "label": "6. Known Patterns & Gotchas (Crucial)",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L158",
+      "source_location": "L160",
       "_origin": "ast",
       "id": "claude_6_known_patterns_gotchas_crucial",
       "community": 7,
@@ -3296,7 +3373,7 @@
       "label": "7. Current Status & Known Issues (Follow-ups)",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L183",
+      "source_location": "L185",
       "_origin": "ast",
       "id": "claude_7_current_status_known_issues_follow_ups",
       "community": 7,
@@ -3307,7 +3384,7 @@
       "label": "graphify",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L189",
+      "source_location": "L191",
       "_origin": "ast",
       "id": "claude_graphify",
       "community": 7,
@@ -3908,7 +3985,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/_layout.tsx",
-      "source_location": "L81",
+      "source_location": "L111",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_layout",
@@ -3919,7 +3996,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/_layout.tsx",
-      "source_location": "L16",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_layout",
@@ -4039,7 +4116,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "app/_layout.tsx",
-      "source_location": "L17",
+      "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_layout_rootnavigator",
@@ -5681,7 +5758,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L25",
+      "source_location": "L27",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5692,7 +5769,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L563",
+      "source_location": "L644",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5880,11 +5957,23 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/workout/active.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_workout_active",
+      "target": "constants_exercise_fields_supportswarmupsets",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5896,7 +5985,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5908,7 +5997,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5920,7 +6009,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5932,7 +6021,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5944,7 +6033,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5956,7 +6045,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5968,7 +6057,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5980,7 +6069,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L20",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -5992,7 +6081,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L20",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -6004,7 +6093,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -6016,7 +6105,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -6028,7 +6117,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -6040,7 +6129,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -6052,7 +6141,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L23",
+      "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
@@ -6064,11 +6153,35 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/workout/active.tsx",
-      "source_location": "L23",
+      "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active",
       "target": "hooks_use_workout_useworkout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/workout/active.tsx",
+      "source_location": "L21",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_workout_active",
+      "target": "utils_warmup_calculator",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/workout/active.tsx",
+      "source_location": "L21",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_workout_active",
+      "target": "utils_warmup_calculator_generatewarmupsets",
       "confidence_score": 1.0
     },
     {
@@ -6077,7 +6190,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/workout/active.tsx",
-      "source_location": "L62",
+      "source_location": "L64",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active_activeworkout",
@@ -6089,7 +6202,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/workout/active.tsx",
-      "source_location": "L87",
+      "source_location": "L89",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active_activeworkout",
@@ -6101,7 +6214,19 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/workout/active.tsx",
-      "source_location": "L69",
+      "source_location": "L545",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_workout_active_activeworkout",
+      "target": "constants_exercise_fields_supportswarmupsets"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/workout/active.tsx",
+      "source_location": "L71",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active_activeworkout",
@@ -6113,7 +6238,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/workout/active.tsx",
-      "source_location": "L50",
+      "source_location": "L52",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active_activeworkout",
@@ -6125,7 +6250,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/workout/active.tsx",
-      "source_location": "L56",
+      "source_location": "L58",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active_activeworkout",
@@ -6137,7 +6262,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/workout/active.tsx",
-      "source_location": "L41",
+      "source_location": "L43",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active_activeworkout",
@@ -6149,11 +6274,23 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/workout/active.tsx",
-      "source_location": "L37",
+      "source_location": "L39",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_workout_active_activeworkout",
       "target": "hooks_use_workout_useworkout"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/workout/active.tsx",
+      "source_location": "L246",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_workout_active_activeworkout",
+      "target": "utils_warmup_calculator_generatewarmupsets"
     },
     {
       "relation": "contains",
@@ -7103,7 +7240,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "constants/exercise-fields.ts",
-      "source_location": "L86",
+      "source_location": "L101",
       "weight": 1.0,
       "_origin": "ast",
       "source": "constants_exercise_fields",
@@ -7114,7 +7251,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "constants/exercise-fields.ts",
-      "source_location": "L73",
+      "source_location": "L88",
       "weight": 1.0,
       "_origin": "ast",
       "source": "constants_exercise_fields",
@@ -7136,7 +7273,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "constants/exercise-fields.ts",
-      "source_location": "L79",
+      "source_location": "L94",
       "weight": 1.0,
       "_origin": "ast",
       "source": "constants_exercise_fields",
@@ -7210,6 +7347,17 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "constants/exercise-fields.ts",
+      "source_location": "L79",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "constants_exercise_fields",
+      "target": "constants_exercise_fields_supportswarmupsets",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -7262,7 +7410,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "constants/exercise-fields.ts",
-      "source_location": "L73",
+      "source_location": "L88",
       "weight": 1.0,
       "_origin": "ast",
       "source": "constants_exercise_fields_getprimarysetfield",
@@ -7273,9 +7421,21 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
+      "source_file": "constants/exercise-fields.ts",
+      "source_location": "L80",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "constants_exercise_fields_supportswarmupsets",
+      "target": "constants_exercise_fields_getsetfields",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "constants/exercise-fields.ts",
-      "source_location": "L88",
+      "source_location": "L103",
       "weight": 1.0,
       "_origin": "ast",
       "source": "constants_exercise_fields_formatsetvalues",
@@ -9843,6 +10003,73 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L47",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "utils_warmup_calculator",
+      "target": "utils_warmup_calculator_generatewarmupsets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "utils_warmup_calculator",
+      "target": "utils_warmup_calculator_plate_increment_kg",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L33",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "utils_warmup_calculator",
+      "target": "utils_warmup_calculator_roundtoplate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "utils_warmup_calculator",
+      "target": "utils_warmup_calculator_warmup_progression",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "utils_warmup_calculator",
+      "target": "utils_warmup_calculator_warmupset",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "utils/warmup-calculator.ts",
+      "source_location": "L52",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "utils_warmup_calculator_generatewarmupsets",
+      "target": "utils_warmup_calculator_roundtoplate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
       "source_location": "L1",
       "weight": 1.0,
@@ -9910,7 +10137,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
-      "source_location": "L87",
+      "source_location": "L89",
       "weight": 1.0,
       "_origin": "ast",
       "source": "claude_project_workout_tracker_mobile_app",
@@ -9921,7 +10148,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
-      "source_location": "L158",
+      "source_location": "L160",
       "weight": 1.0,
       "_origin": "ast",
       "source": "claude_project_workout_tracker_mobile_app",
@@ -9932,7 +10159,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
-      "source_location": "L183",
+      "source_location": "L185",
       "weight": 1.0,
       "_origin": "ast",
       "source": "claude_project_workout_tracker_mobile_app",
@@ -9943,7 +10170,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
-      "source_location": "L189",
+      "source_location": "L191",
       "weight": 1.0,
       "_origin": "ast",
       "source": "claude_project_workout_tracker_mobile_app",
@@ -9954,7 +10181,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
-      "source_location": "L80",
+      "source_location": "L82",
       "weight": 1.0,
       "_origin": "ast",
       "source": "claude_4_app_architecture_directory_structure",
@@ -10018,5 +10245,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "e998817833e459a9feb09c1b02227b60fd0589ec"
+  "built_at_commit": "676091e86f0c4fa3aa02694fcbe1384f78883f16"
 }

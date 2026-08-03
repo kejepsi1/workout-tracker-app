@@ -1,7 +1,7 @@
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider, DarkTheme } from "@react-navigation/native";
 import { Colors } from "../constants/theme";
@@ -11,12 +11,41 @@ import { WorkoutProvider } from "../hooks/use-workout";
 
 // Held until the stored session has been read, so the app never paints Home for
 // a signed-out user (or the login screen for a signed-in one) on cold start.
-SplashScreen.preventAutoHideAsync();
+//
+// Rejects rather than resolving if the native splash is already gone (a fast
+// reload can beat this call), and an unhandled rejection at module scope takes
+// the app down before it renders - so it is caught here too.
+SplashScreen.preventAutoHideAsync().catch(() => {
+  /* Splash already dismissed by the OS; nothing to hold. */
+});
 
 function RootNavigator() {
   const { user, isLoaded } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  // The guard effect below has to re-run on every navigation (`segments` is a
+  // fresh object each time the route changes), but the splash may only be
+  // dismissed once per app lifecycle - a second hideAsync() rejects with
+  // "No native splash screen registered for given view controller".
+  const isSplashHidden = useRef(false);
+
+  const hideSplash = useCallback(async () => {
+    if (isSplashHidden.current) return;
+    // Set before awaiting, not after: two calls in the same tick would both
+    // clear a flag that was only flipped once the first had already resolved.
+    isSplashHidden.current = true;
+
+    try {
+      await SplashScreen.hideAsync();
+    } catch (e) {
+      // Deliberately swallowed. A sync try/catch would NOT catch this - the
+      // failure arrives as a promise rejection, which is exactly what was
+      // crashing the app. The splash is gone either way (the native view
+      // controller can tear it down itself mid modal transition), so there is
+      // nothing to recover; log it rather than hiding a real error entirely.
+      console.warn('Splash screen was already dismissed', e);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -37,10 +66,11 @@ function RootNavigator() {
       router.replace('/');
     } else {
       // Only once the route agrees with the auth state - hiding earlier would
-      // reveal the frame we are about to redirect away from.
-      SplashScreen.hideAsync();
+      // reveal the frame we are about to redirect away from. Idempotent, so
+      // the navigations that re-run this effect can't re-dismiss the splash.
+      void hideSplash();
     }
-  }, [isLoaded, user, segments, router]);
+  }, [isLoaded, user, segments, router, hideSplash]);
 
   if (!isLoaded) return null;
 

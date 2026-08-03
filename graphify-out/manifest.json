@@ -25,8 +25,8 @@
     "semantic_hash": ""
   },
   "app/_layout.tsx": {
-    "mtime": 1785795785.718544,
-    "ast_hash": "3bc721dae73eb9231b37cee38e75dfe2",
+    "mtime": 1785800166.6049464,
+    "ast_hash": "60822e793e04e3ff30cb532e865a7033",
     "semantic_hash": ""
   },
   "app/exercises/[id].tsx": {
@@ -70,8 +70,8 @@
     "semantic_hash": ""
   },
   "app/workout/active.tsx": {
-    "mtime": 1785764441.764775,
-    "ast_hash": "cd579bf1f2229e42a1ee9aea2a7d2706",
+    "mtime": 1785799820.1544938,
+    "ast_hash": "6f6a0a9303f1cab87bc4dd4ed2e74884",
     "semantic_hash": ""
   },
   "app/workout/select.tsx": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "constants/exercise-fields.ts": {
-    "mtime": 1785716362.1716373,
-    "ast_hash": "b8d0269ab6ad657e33d455bd56faf667",
+    "mtime": 1785799780.2635598,
+    "ast_hash": "1f0d9525099ab9b8748ad9ed9d613b3b",
     "semantic_hash": ""
   },
   "constants/exercise-library.json": {
@@ -170,8 +170,8 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1785799237.498589,
-    "ast_hash": "9ca68b6acfbf01be9be62f5747a04202",
+    "mtime": 1785799824.5363145,
+    "ast_hash": "3f6b8f653fb095ce2910c872b77dfc56",
     "semantic_hash": ""
   },
   "README.md": {
@@ -257,6 +257,11 @@
   "services/cloud-sync.ts": {
     "mtime": 1785799157.8000546,
     "ast_hash": "c5c780a47c759ef3a926a4fd4616d8f0",
+    "semantic_hash": ""
+  },
+  "utils/warmup-calculator.ts": {
+    "mtime": 1785799773.1393821,
+    "ast_hash": "70527ae5bad2bb49c9a807b14affa64f",
     "semantic_hash": ""
   }
 }

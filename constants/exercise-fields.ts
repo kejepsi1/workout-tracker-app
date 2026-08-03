@@ -67,6 +67,21 @@ export const getSetFields = (category?: string): SetField[] =>
   CATEGORY_SET_FIELDS[category?.trim().toLowerCase() ?? ''] ?? DEFAULT_SET_FIELDS;
 
 /**
+ * Whether a progressive warm-up ramp makes sense for this exercise.
+ *
+ * Derived from the field map rather than listing categories here, per the rule
+ * that a category's behaviour is decided in one place: an exercise warrants
+ * warm-up sets exactly when it is loaded and counted in reps. That covers
+ * strength, powerlifting, olympic weightlifting, strongman and any future
+ * category that falls through to DEFAULT_SET_FIELDS - and correctly excludes
+ * cardio and stretching (no weight) and plyometrics (reps only).
+ */
+export const supportsWarmupSets = (category?: string): boolean => {
+  const fields = getSetFields(category);
+  return fields.includes('weight') && fields.includes('reps');
+};
+
+/**
  * The field a personal best is measured in - the first column of the exercise,
  * i.e. weight for a lift, time for a stretch, reps for a jump.
  */

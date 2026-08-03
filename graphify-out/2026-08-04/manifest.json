@@ -5,8 +5,8 @@
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
-    "mtime": 1785797436.9099705,
-    "ast_hash": "38bff3421239d4a98ac9cc72ed327117",
+    "mtime": 1785799287.2160544,
+    "ast_hash": "c1dbb21eee97200e146320861f1c3d99",
     "semantic_hash": ""
   },
   ".vscode/extensions.json": {
@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "app/settings.tsx": {
-    "mtime": 1785795815.7517083,
-    "ast_hash": "17f64ddbcc89400a631fd4f4c72687d3",
+    "mtime": 1785799233.5610619,
+    "ast_hash": "f69b2f6a3cd472805cb0ff1e40c8e4d7",
     "semantic_hash": ""
   },
   "app/workout/[id].tsx": {
@@ -70,8 +70,8 @@
     "semantic_hash": ""
   },
   "app/workout/active.tsx": {
-    "mtime": 1785764441.764775,
-    "ast_hash": "cd579bf1f2229e42a1ee9aea2a7d2706",
+    "mtime": 1785799820.1544938,
+    "ast_hash": "6f6a0a9303f1cab87bc4dd4ed2e74884",
     "semantic_hash": ""
   },
   "app/workout/select.tsx": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "constants/exercise-fields.ts": {
-    "mtime": 1785716362.1716373,
-    "ast_hash": "b8d0269ab6ad657e33d455bd56faf667",
+    "mtime": 1785799780.2635598,
+    "ast_hash": "1f0d9525099ab9b8748ad9ed9d613b3b",
     "semantic_hash": ""
   },
   "constants/exercise-library.json": {
@@ -125,8 +125,8 @@
     "semantic_hash": ""
   },
   "constants/theme.ts": {
-    "mtime": 1785795565.960548,
-    "ast_hash": "59a74f1d85e0240a2a94c16bed03902b",
+    "mtime": 1785799137.998517,
+    "ast_hash": "f83a58261c57add98ed7b2becc5bc47b",
     "semantic_hash": ""
   },
   "eslint.config.js": {
@@ -155,8 +155,8 @@
     "semantic_hash": ""
   },
   "hooks/use-workout.tsx": {
-    "mtime": 1785715355.2450826,
-    "ast_hash": "6b7a633b136d82ec96400f7eff481225",
+    "mtime": 1785799220.3020768,
+    "ast_hash": "8d255a95821d87a3fd7fa29da36b7b8a",
     "semantic_hash": ""
   },
   "package.json": {
@@ -170,8 +170,8 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1785764578.0537384,
-    "ast_hash": "399dc6f34b7c39441a4228b348a85c5e",
+    "mtime": 1785799824.5363145,
+    "ast_hash": "3f6b8f653fb095ce2910c872b77dfc56",
     "semantic_hash": ""
   },
   "README.md": {
@@ -252,6 +252,16 @@
   "eas.json": {
     "mtime": 1785797338.1040354,
     "ast_hash": "60bc43da9761b55ef59333a15186796f",
+    "semantic_hash": ""
+  },
+  "services/cloud-sync.ts": {
+    "mtime": 1785799157.8000546,
+    "ast_hash": "c5c780a47c759ef3a926a4fd4616d8f0",
+    "semantic_hash": ""
+  },
+  "utils/warmup-calculator.ts": {
+    "mtime": 1785799773.1393821,
+    "ast_hash": "70527ae5bad2bb49c9a807b14affa64f",
     "semantic_hash": ""
   }
 }
