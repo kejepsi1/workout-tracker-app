@@ -1,17 +1,20 @@
 {
   "expo": {
-    "name": "moja-pierwsza-apka",
-    "slug": "moja-pierwsza-apka",
+    "name": "Workout Tracker",
+    "slug": "workout-tracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mojapierwszaapka",
+    "scheme": "workouttracker",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mikot.workouttracker",
+      "usesAppleSignIn": true
     },
     "android": {
+      "package": "com.mikot.workouttracker",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -38,7 +41,8 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true,

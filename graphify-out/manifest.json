@@ -5,8 +5,8 @@
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
-    "mtime": 1785763955.344323,
-    "ast_hash": "3798203ab930bde0137ba3d6f3c4e4c5",
+    "mtime": 1785799287.2160544,
+    "ast_hash": "c1dbb21eee97200e146320861f1c3d99",
     "semantic_hash": ""
   },
   ".vscode/extensions.json": {
@@ -20,13 +20,13 @@
     "semantic_hash": ""
   },
   "app.json": {
-    "mtime": 1784838787.938544,
-    "ast_hash": "fdf4e9db4d6b29976b93d41362c9c104",
+    "mtime": 1785797317.738744,
+    "ast_hash": "9b65b17c0ad9be20d3aeb30fa95ff326",
     "semantic_hash": ""
   },
   "app/_layout.tsx": {
-    "mtime": 1785720708.5357974,
-    "ast_hash": "1affecbc206e4929a618f9ddbe0b97a2",
+    "mtime": 1785795785.718544,
+    "ast_hash": "3bc721dae73eb9231b37cee38e75dfe2",
     "semantic_hash": ""
   },
   "app/exercises/[id].tsx": {
@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "app/settings.tsx": {
-    "mtime": 1785720056.8128204,
-    "ast_hash": "f1c8baa5eae7ad437436f2ee18d26740",
+    "mtime": 1785799233.5610619,
+    "ast_hash": "f69b2f6a3cd472805cb0ff1e40c8e4d7",
     "semantic_hash": ""
   },
   "app/workout/[id].tsx": {
@@ -125,8 +125,8 @@
     "semantic_hash": ""
   },
   "constants/theme.ts": {
-    "mtime": 1785719980.6982758,
-    "ast_hash": "b6d6431ce4ef1dddfde528470be2c9c0",
+    "mtime": 1785799137.998517,
+    "ast_hash": "f83a58261c57add98ed7b2becc5bc47b",
     "semantic_hash": ""
   },
   "eslint.config.js": {
@@ -155,13 +155,13 @@
     "semantic_hash": ""
   },
   "hooks/use-workout.tsx": {
-    "mtime": 1785715355.2450826,
-    "ast_hash": "6b7a633b136d82ec96400f7eff481225",
+    "mtime": 1785799220.3020768,
+    "ast_hash": "8d255a95821d87a3fd7fa29da36b7b8a",
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1785354888.775257,
-    "ast_hash": "1d741ba7c6a50aa5a494dcba250a7af7",
+    "mtime": 1785797171.7557693,
+    "ast_hash": "418f0635062aaf3109af90542472d1d6",
     "semantic_hash": ""
   },
   "tsconfig.json": {
@@ -170,8 +170,8 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1785721238.8818636,
-    "ast_hash": "d1cf8822511ea3071b811f6b672e6c24",
+    "mtime": 1785799237.498589,
+    "ast_hash": "9ca68b6acfbf01be9be62f5747a04202",
     "semantic_hash": ""
   },
   "README.md": {
@@ -230,8 +230,33 @@
     "semantic_hash": ""
   },
   "hooks/use-focus-scroll.ts": {
-    "mtime": 1785764398.913411,
-    "ast_hash": "1bc053eccf48be102b5b245933262d35",
+    "mtime": 1785764570.4652226,
+    "ast_hash": "9f16b4a99af4b6c0652bf1d14cc92fb0",
+    "semantic_hash": ""
+  },
+  "app/login.tsx": {
+    "mtime": 1785796713.1894603,
+    "ast_hash": "0078d0d14f1b3448ec58180e90ae00ed",
+    "semantic_hash": ""
+  },
+  "hooks/use-auth.tsx": {
+    "mtime": 1785797368.5624628,
+    "ast_hash": "e61a5383535ff6b31393f9a1ce37267a",
+    "semantic_hash": ""
+  },
+  "app.config.ts": {
+    "mtime": 1785797331.7443843,
+    "ast_hash": "13f33ce677e80aac86eaeba728c85903",
+    "semantic_hash": ""
+  },
+  "eas.json": {
+    "mtime": 1785797338.1040354,
+    "ast_hash": "60bc43da9761b55ef59333a15186796f",
+    "semantic_hash": ""
+  },
+  "services/cloud-sync.ts": {
+    "mtime": 1785799157.8000546,
+    "ast_hash": "c5c780a47c759ef3a926a4fd4616d8f0",
     "semantic_hash": ""
   }
 }

@@ -2,7 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { Stack } from "expo-router";
 import { ReactNode } from "react";
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from "react-native";
+import { Button } from "../components/Button";
 import { BorderRadius, Colors, Spacing } from "../constants/theme";
+import { useAuth } from "../hooks/use-auth";
 import { REST_DURATION_OPTIONS, useSettings } from "../hooks/use-settings";
 import { useWorkout } from "../hooks/use-workout";
 
@@ -35,6 +37,22 @@ function Row({ label, description, children, isLast, dimmed }: {
   );
 }
 
+// Coarse on purpose: this is a reassurance indicator, not a clock. It
+// recomputes when `lastSyncedAt` changes or the screen remounts - it does not
+// tick on its own.
+const formatLastSynced = (iso: string) => {
+  const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes} min${minutes === 1 ? '' : 's'} ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+
+  const days = Math.floor(hours / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
+};
+
 const formatDuration = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
@@ -43,7 +61,18 @@ const formatDuration = (seconds: number) => {
 
 export default function SettingsScreen() {
   const { settings, updateSettings } = useSettings();
-  const { plans, sessions } = useWorkout();
+  const { plans, sessions, lastSyncedAt } = useWorkout();
+  const { user, signOut } = useAuth();
+
+  // Confirmed like every other destructive action here - and worth confirming
+  // even though nothing is lost: training data lives in its own AsyncStorage
+  // key and survives the session being cleared.
+  const handleSignOut = () => {
+    Alert.alert('Sign Out', 'Your plans and history stay on this device.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign Out', style: 'destructive', onPress: () => signOut() },
+    ]);
+  };
 
   // Everything lives in AsyncStorage on this device only, so this share sheet
   // is the single way a user's training history can survive a lost phone.
@@ -155,6 +184,31 @@ export default function SettingsScreen() {
           <Ionicons name="share-outline" size={22} color={Colors.primary} />
         </Pressable>
       </Section>
+
+      {user ? (
+        // The footer sits directly under the account card, which is where the
+        // sync indicator belongs - it describes the account, not the app.
+        <Section
+          title="Account"
+          footer={`Last synced: ${lastSyncedAt ? formatLastSynced(lastSyncedAt) : 'Never'}`}
+        >
+          <Row
+            label={user.name}
+            description={user.email || `Signed in with ${user.provider === 'apple' ? 'Apple' : 'Google'}`}
+            isLast
+          >
+            <Ionicons
+              name={user.provider === 'apple' ? 'logo-apple' : 'logo-google'}
+              size={22}
+              color={Colors.textSecondary}
+            />
+          </Row>
+        </Section>
+      ) : null}
+
+      {/* Outside the card: it is an action, not a list row. Caller passes
+          layout only - the Button owns its fill, padding and radius. */}
+      <Button title="Sign Out" variant="danger" onPress={handleSignOut} style={styles.signOut} />
     </ScrollView>
   );
 }
@@ -170,6 +224,9 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: Spacing.xl,
+  },
+  signOut: {
+    marginBottom: Spacing.md,
   },
   sectionTitle: {
     color: Colors.textSecondary,

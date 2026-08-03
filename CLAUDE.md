@@ -65,7 +65,10 @@ When asked to generate or modify code, you **MUST** strictly adhere to the follo
 │   ├── set-values.ts         # What counts as an "empty" set value + plan-set normalizer
 │   ├── exercise-fields.ts    # Which set fields each exercise `category` logs + labels/units
 │   └── exercise-library.json # Raw external exercise dataset
+├── services/
+│   └── cloud-sync.ts         # Cloud backup seam (MOCKED) + merge reconciliation
 ├── hooks/
+│   ├── use-auth.tsx          # Global Auth Context (Apple/Google) + session persistence
 │   ├── use-workout.tsx       # Global State Context + AsyncStorage persistence
 │   ├── use-settings.tsx      # Global Settings Context + AsyncStorage persistence
 │   ├── use-rest-timer.ts     # Rest countdown (deadline-based, vibrates on zero)

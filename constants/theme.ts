@@ -90,6 +90,22 @@ export interface WorkoutSession {
   exercises: SessionExercise[];
 }
 
+// Which native provider issued the credential we signed in with.
+export type AuthProviderId = 'apple' | 'google';
+
+// The signed-in user, persisted to AsyncStorage by hooks/use-auth.tsx.
+// Deliberately the smallest shape the UI needs - the identity token itself is
+// never stored, it is exchanged with the backend and discarded.
+export interface AuthUser {
+  /** Stable subject id from the provider. Unique per provider, not globally. */
+  id: string;
+  /** Falls back to a placeholder: Apple only discloses a name on first consent. */
+  name: string;
+  /** May be an empty string - Apple's private relay can be declined. */
+  email: string;
+  provider: AuthProviderId;
+}
+
 // User preferences, persisted to AsyncStorage by hooks/use-settings.tsx.
 export interface Settings {
   /** Start a rest countdown automatically when a set is ticked off. */
@@ -100,6 +116,16 @@ export interface Settings {
   vibrateOnRestComplete: boolean;
   /** Pre-fill new sets from workout history instead of leaving them empty. */
   autoFillFromHistory: boolean;
+}
+
+// The payload exchanged with the cloud backup service, and the shape stored
+// under a user's remote record. `lastSyncedAt` is stamped by the service at
+// push time, never by the caller - the server clock is the only one both
+// devices agree on.
+export interface CloudBackup {
+  plans: TrainingPlan[];
+  sessions: WorkoutSession[];
+  lastSyncedAt: string; // ISO 8601
 }
 
 export type ActiveSetEntry = SetEntry & { _isSuggested?: boolean };
