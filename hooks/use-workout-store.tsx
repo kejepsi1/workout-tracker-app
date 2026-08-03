@@ -41,11 +41,19 @@ const DEFAULT_ICON = 'fitness-outline';
 // ExerciseType is only 'strength' | 'cardio', but the dataset's `category`
 // has more values (stretching, powerlifting, olympic weightlifting, strongman,
 // plyometrics, etc). Only an exact "cardio" category maps to cardio; every
-// other category collapses to 'strength'. Adjust here if you want different
-// grouping (e.g. treating stretching separately would require widening
-// ExerciseType in constants/theme.ts first).
+// other category collapses to 'strength'.
+//
+// `type` is the coarse strength/cardio split used for theming and the exercise
+// library UI. Which *set fields* an exercise logs is decided by the finer
+// `category` instead - see getSetFields() in constants/exercise-fields.ts.
 function mapType(category: string): ExerciseType {
   return category?.toLowerCase() === 'cardio' ? 'cardio' : 'strength';
+}
+
+// Carried through verbatim apart from case/whitespace, so lookups keyed on it
+// don't have to re-normalize at every call site.
+function mapCategory(category?: string | null): string {
+  return category?.trim().toLowerCase() || 'strength';
 }
 
 function mapIcon(equipment?: string | null): string {
@@ -58,6 +66,7 @@ function mapExercise(raw: RawExercise): Exercise {
     id: raw.id,
     name: raw.name,
     type: mapType(raw.category),
+    category: mapCategory(raw.category),
     icon: mapIcon(raw.equipment),
     // Interface only supports a single primary muscle - first entry wins.
     primaryMuscle: raw.primaryMuscles?.[0] ?? 'Other',

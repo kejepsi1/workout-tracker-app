@@ -59,6 +59,7 @@ When asked to generate or modify code, you **MUST** strictly adhere to the follo
 ├── constants/
 │   ├── theme.ts              # UI tokens (Colors, Spacing) & ALL core TS interfaces
 │   ├── set-values.ts         # What counts as an "empty" set value + plan-set normalizer
+│   ├── exercise-fields.ts    # Which set fields each exercise `category` logs + labels/units
 │   └── exercise-library.json # Raw external exercise dataset
 ├── hooks/
 │   ├── use-workout.tsx       # Global State Context + AsyncStorage persistence
@@ -82,7 +83,8 @@ export type ExerciseType = 'strength' | 'cardio';
 export interface Exercise {
   id: string;
   name: string;
-  type: ExerciseType;
+  type: ExerciseType;   // coarse split, used for theming
+  category: string;     // raw dataset category - decides which set fields are logged
   icon: string;
   primaryMuscle: string;
   secondaryMuscles: string[];
@@ -147,6 +149,8 @@ export interface WorkoutSession {
 *   **One editor, two screens:** `plans/create.tsx` and `plans/[id].tsx` share all form state via `usePlanEditor()` and all row UI via `<PlanExerciseEditor />`. Add plan-editing features there, not in either screen.
 *   **`sessions` array is Newest-First:** `saveSession` *prepends* (`[session, ...prev]`). Do not re-sort it if you need the most recent sessions; just slice from the front.
 *   **Initialization Effects:** "Initialize if empty" effects must run ONCE on mount. Do not put the state they update (like `activeWorkout`) in the dependency array, otherwise clearing the state on finish/discard will re-trigger the effect and silently create a blank workout. Use functional `setState`.
+*   **`category` decides the columns, `type` only decides the theming:** `ExerciseType` is a coarse `'strength' | 'cardio'` binary and is *not* enough to know what a set looks like — the dataset has 7 categories. `getSetFields(category)` in `constants/exercise-fields.ts` is the single source of truth: `strength`/`powerlifting` → weight + reps, `cardio` → duration + distance, `stretching` → duration, `plyometrics` → reps, anything else (incl. `olympic weightlifting`, `strongman`) → weight + reps. The active workout, the plan editor and the session detail view all derive their columns, their history suggestions and their "is this set empty?" check from it, so **never** reintroduce an `isCardio ? duration : weight` ternary — add the category to the map instead. `SET_FIELD_LABELS` / `SET_FIELD_UNITS` / `SET_FIELD_ALLOWS_DECIMAL` live there too (weight and distance take decimals; reps and seconds don't).
+*   **Suggestions are field-scoped:** `getSuggestedSet()` copies only the fields the category tracks (via `pickSetFields`), so a stretch suggests last session's hold time instead of dragging a stale weight across. Likewise `buildSetsFromPlan()` merges plan targets per field, so a target stored in a column the category doesn't render is silently ignored — this is why `PlanExerciseEditor` must render the same columns `active.tsx` does.
 *   **Adapter Pattern for Exercise Data:** `constants/exercise-library.json` is raw and external. `hooks/use-workout-store.ts` maps it to the app's `Exercise` interface. Nothing else should import the raw JSON directly.
 *   **DRY UI Components:** Do not duplicate the exercise-row UI. Use `<ExerciseListItem />` anytime an exercise needs to be listed with its tags and a chevron.
 *   **Never bind a raw `TextInput` straight to a numeric set value:** `value={n.toString()}` renders unlogged values as a literal `"0"`, and typing then *appends* to it (tap "0", type "8", get 80 or 08). Use `<SetValueInput />` — in both the active workout and the plan editor — which keeps a local string draft, shows the `-` placeholder when the value is empty, clears on focus so the first keystroke replaces the value, and only ever commits a parsed number (never `NaN`).
@@ -155,7 +159,6 @@ export interface WorkoutSession {
 
 ## 7. Current Status & Known Issues (Follow-ups)
 *   **Data Validation:** `constants/exercise-library.json` must remain strict JSON (no trailing commas), as a single error breaks the entire import.
-*   **Cardio UI Missing Feature:** `SetEntry.distance` (km) exists in types but is not yet exposed in the Active Workout UI (which currently only logs duration + reps for cardio).
 *   **String Matching Fragility:** `app/history.tsx` max-lift stats currently match exercises by exact `name` strings (`"Power Cleans"`, `"Back Squats"`). This needs to be refactored to match by exercise `id` instead to avoid issues with dataset naming convention variations.
 
 *Please keep all these rules in mind when assisting with this project!*

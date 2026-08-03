@@ -3,6 +3,14 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SetValueInput } from "../../components/SetValueInput";
+import {
+  getSetFields,
+  pickSetFields,
+  SET_FIELD_ALLOWS_DECIMAL,
+  SET_FIELD_LABELS,
+  SetField,
+  SetValues,
+} from "../../constants/exercise-fields";
 import { isEmptySetValue } from "../../constants/set-values";
 import { ActiveSetEntry, BorderRadius, Colors, PlanSet, SetEntry, Spacing } from "../../constants/theme";
 import { useWorkout } from "../../hooks/use-workout";
@@ -24,39 +32,37 @@ export default function ActiveWorkout() {
   const [elapsed, setElapsed] = useState(0);
   const sessionExercises = activeWorkout?.exercises || [];
   
+  // Which fields this exercise logs (weight/reps, duration/distance, ...) is
+  // decided by its dataset category, not the coarse strength/cardio `type`.
+  const fieldsFor = (exerciseId: string): SetField[] =>
+    getSetFields(exercises.find(e => e.id === exerciseId)?.category);
+
   // Values are carried across as-is (including `undefined`) rather than being
   // coerced to 0 - an empty field must stay empty so it renders as "-".
   // `isSuggested` is only true once there's actually something to suggest.
-  const asSuggestion = (values: Pick<SetEntry, 'weight' | 'reps' | 'duration'>) => ({
+  const asSuggestion = (values: SetValues) => ({
     ...values,
-    isSuggested: !isEmptySetValue(values.weight)
-      || !isEmptySetValue(values.reps)
-      || !isEmptySetValue(values.duration),
+    isSuggested: Object.values(values).some(value => !isEmptySetValue(value)),
   });
 
-  // Helper to find historical sets for a given exercise index-by-index
+  // Helper to find historical sets for a given exercise index-by-index.
+  // Only the fields the exercise's category actually tracks are pulled through,
+  // so a stretch suggests last session's hold time rather than a stale weight.
   const getSuggestedSet = (exerciseId: string, setIdx: number, currentSets: SetEntry[]) => {
+    const fields = fieldsFor(exerciseId);
+
     // 1. Search workout history for the last occurrence of this exercise
     for (const session of sessions) {
       const pastExercise = session.exercises.find(e => e.exerciseId === exerciseId);
       if (pastExercise && pastExercise.sets[setIdx]) {
-        const pastSet = pastExercise.sets[setIdx];
-        return asSuggestion({
-          weight: pastSet.weight,
-          reps: pastSet.reps,
-          duration: pastSet.duration,
-        });
+        return asSuggestion(pickSetFields(pastExercise.sets[setIdx], fields));
       }
     }
 
     // 2. Fallback: If no history exists, use the previous set in the current session
     const prevSet = currentSets[setIdx - 1];
     if (prevSet) {
-      return asSuggestion({
-        weight: prevSet.weight,
-        reps: prevSet.reps,
-        duration: prevSet.duration,
-      });
+      return asSuggestion(pickSetFields(prevSet, fields));
     }
 
     // 3. Absolute default - nothing to go on, leave the fields empty
@@ -72,19 +78,25 @@ export default function ActiveWorkout() {
   // so a plan that just says "Back Squats x 3 sets" opens pre-filled with last
   // session's numbers instead of a wall of zeroes. Sets are built up in order
   // because getSuggestedSet's second fallback reads the preceding set.
-  const buildSetsFromPlan = (exerciseId: string, planSets: PlanSet[]): ActiveSetEntry[] =>
-    planSets.reduce<ActiveSetEntry[]>((sets, planSet, setIdx) => {
+  const buildSetsFromPlan = (exerciseId: string, planSets: PlanSet[]): ActiveSetEntry[] => {
+    const fields = fieldsFor(exerciseId);
+
+    return planSets.reduce<ActiveSetEntry[]>((sets, planSet, setIdx) => {
       const suggestion = getSuggestedSet(exerciseId, setIdx, sets);
+      const values = fields.reduce<SetValues>((acc, field) => {
+        acc[field] = isEmptySetValue(planSet[field]) ? suggestion[field] : planSet[field];
+        return acc;
+      }, {});
+
       sets.push({
         id: Math.random().toString(36).substring(2, 9),
-        weight: isEmptySetValue(planSet.weight) ? suggestion.weight : planSet.weight,
-        reps: isEmptySetValue(planSet.reps) ? suggestion.reps : planSet.reps,
-        duration: isEmptySetValue(planSet.duration) ? suggestion.duration : planSet.duration,
+        ...values,
         isCompleted: false,
         _isSuggested: true,
       });
       return sets;
     }, []);
+  };
 
   // Initialize a new active workout once when this screen mounts, if one doesn't
   // already exist. This uses the functional setState form + an empty dependency
@@ -111,18 +123,16 @@ export default function ActiveWorkout() {
   useEffect(() => {
     if (pendingExercises.length > 0 && activeWorkout) {
       const newSessionExercises = pendingExercises.map(e => {
-        const suggestion = getSuggestedSet(e.id, 0, []);
+        const { isSuggested, ...values } = getSuggestedSet(e.id, 0, []);
         return {
           id: Math.random().toString(36).substring(2, 9),
           exerciseId: e.id,
           sets: [{
             id: '1',
-            weight: suggestion.weight,
-            reps: suggestion.reps,
-            duration: suggestion.duration,
+            ...values,
             isCompleted: false,
             // Track if it's currently showing a suggestion value
-            _isSuggested: suggestion.isSuggested,
+            _isSuggested: isSuggested,
           }]
         };
       });
@@ -174,15 +184,13 @@ export default function ActiveWorkout() {
     const nextSetIndex = currentSets.length;
     const exerciseId = sessionExercises[exerciseIndex].exerciseId;
 
-    const suggestion = getSuggestedSet(exerciseId, nextSetIndex, currentSets);
+    const { isSuggested, ...values } = getSuggestedSet(exerciseId, nextSetIndex, currentSets);
 
     const newSet: ActiveSetEntry = {
       id: Math.random().toString(36).substring(2, 9),
-      weight: suggestion.weight,
-      reps: suggestion.reps,
-      duration: suggestion.duration,
+      ...values,
       isCompleted: false,
-      _isSuggested: suggestion.isSuggested,
+      _isSuggested: isSuggested,
     };
     
     setActiveWorkout(prev => {
@@ -240,12 +248,13 @@ export default function ActiveWorkout() {
   };
 
   // A set only counts as "logged" if it has real values AND isn't just an
-  // untouched historical suggestion sitting there unconfirmed.
-  const isSetEmpty = (set: any, isCardio: boolean) => {
-    const mainVal = isCardio ? set.duration : set.weight;
-    return (!set.reps || set.reps === 0) && (!mainVal || mainVal === 0);
-  };
-  const isUntouchedSuggestion = (set: any) => !!set._isSuggested && !set.isCompleted;
+  // untouched historical suggestion sitting there unconfirmed. Only the fields
+  // the category tracks are considered, so a stretch logged as 30s isn't thrown
+  // away for having no weight against it.
+  const isSetEmpty = (set: ActiveSetEntry, fields: SetField[]) =>
+    fields.every(field => isEmptySetValue(set[field]));
+
+  const isUntouchedSuggestion = (set: ActiveSetEntry) => !!set._isSuggested && !set.isCompleted;
 
   const handleFinish = () => {
     // Nothing logged at all - treat this the same as discarding rather than
@@ -273,11 +282,10 @@ export default function ActiveWorkout() {
     let hasInvalidSets = false;
 
     for (const ex of sessionExercises) {
-      const exerciseInfo = exercises.find(e => e.id === ex.exerciseId);
-      const isCardio = exerciseInfo?.type === 'cardio';
+      const fields = fieldsFor(ex.exerciseId);
 
       for (const set of ex.sets) {
-        if (isSetEmpty(set, isCardio) || isUntouchedSuggestion(set)) {
+        if (isSetEmpty(set, fields) || isUntouchedSuggestion(set)) {
           hasInvalidSets = true;
           break;
         }
@@ -289,12 +297,11 @@ export default function ActiveWorkout() {
     const finalizeWorkout = () => {
       const cleanedExercises = sessionExercises
         .map(ex => {
-          const exerciseInfo = exercises.find(e => e.id === ex.exerciseId);
-          const isCardio = exerciseInfo?.type === 'cardio';
+          const fields = fieldsFor(ex.exerciseId);
 
           // Filter out invalid/untouched sets and strip the temporary _isSuggested flag
           const validSets = ex.sets
-            .filter(set => !isSetEmpty(set, isCardio) && !isUntouchedSuggestion(set))
+            .filter(set => !isSetEmpty(set, fields) && !isUntouchedSuggestion(set))
             .map(({ _isSuggested, ...rest }: any) => rest);
 
           return { ...ex, sets: validSets };
@@ -398,6 +405,7 @@ export default function ActiveWorkout() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {sessionExercises.map((sessionEx, exIdx) => {
           const exerciseInfo = exercises.find(e => e.id === sessionEx.exerciseId);
+          const fields = getSetFields(exerciseInfo?.category);
           return (
             <View key={sessionEx.id} style={styles.exerciseContainer}>
               <View style={styles.exerciseHeader}>
@@ -407,41 +415,38 @@ export default function ActiveWorkout() {
                 </TouchableOpacity>
               </View>
               
+              {/* Columns are driven by the exercise's category: weight/reps for
+                  lifts, time/distance for cardio, time alone for stretches,
+                  reps alone for plyometrics. A single-field exercise gets a
+                  spacer so its input stays the same width as everything else. */}
               <View style={styles.setLabels}>
                 <Text style={[styles.label, { width: 40 }]}>Set</Text>
-                <Text style={[styles.label, { flex: 1 }]}>
-                  {exerciseInfo?.type === 'cardio' ? 'Time (sec)' : 'Weight (kg)'}
-                </Text>
-                <Text style={[styles.label, { flex: 1 }]}>Reps</Text>
+                {fields.map(field => (
+                  <Text key={field} style={[styles.label, { flex: 1 }]}>
+                    {SET_FIELD_LABELS[field]}
+                  </Text>
+                ))}
+                {fields.length === 1 && <View style={{ flex: 1 }} />}
                 <View style={{ width: 40 }} />
               </View>
 
-              {sessionEx.sets.map((set: any, setIdx) => {
-                const isCardio = exerciseInfo?.type === 'cardio';
-                const mainVal = isCardio ? set.duration : set.weight;
-
+              {sessionEx.sets.map((set, setIdx) => {
                 return (
                   <View key={set.id} style={styles.setRow}>
                     <Text style={styles.setText}>{setIdx + 1}</Text>
-                    
-                    {/* Main Value Input (Weight / Duration) */}
-                    <SetValueInput
-                      value={mainVal}
-                      allowDecimal={!isCardio}
-                      isSuggested={set._isSuggested}
-                      onChangeValue={(val) =>
-                        updateSet(exIdx, setIdx, isCardio ? 'duration' : 'weight', val)
-                      }
-                    />
 
-                    {/* Reps Input */}
-                    <SetValueInput
-                      value={set.reps}
-                      isSuggested={set._isSuggested}
-                      onChangeValue={(val) => updateSet(exIdx, setIdx, 'reps', val)}
-                    />
+                    {fields.map(field => (
+                      <SetValueInput
+                        key={field}
+                        value={set[field]}
+                        allowDecimal={SET_FIELD_ALLOWS_DECIMAL[field]}
+                        isSuggested={set._isSuggested}
+                        onChangeValue={(val) => updateSet(exIdx, setIdx, field, val)}
+                      />
+                    ))}
+                    {fields.length === 1 && <View style={{ flex: 1 }} />}
 
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       onPress={() => updateSet(exIdx, setIdx, 'isCompleted', !set.isCompleted)}
                       style={styles.checkButton}
                     >

@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { formatSetValues, getSetFields } from "../../constants/exercise-fields";
 import { BorderRadius, Colors, Spacing } from "../../constants/theme";
 import { useWorkout } from "../../hooks/use-workout";
 
@@ -85,11 +86,9 @@ export default function WorkoutDetail() {
                   <View key={set.id} style={styles.setRow}>
                     <Text style={styles.setNumber}>{setIdx + 1}</Text>
                     <View style={styles.setDetails}>
-                      {exerciseInfo?.type === 'cardio' ? (
-                        <Text style={styles.setValue}>{set.duration || 0}s x {set.reps || 0}</Text>
-                      ) : (
-                        <Text style={styles.setValue}>{set.weight || 0}kg x {set.reps || 0}</Text>
-                      )}
+                      <Text style={styles.setValue}>
+                        {formatSetValues(set, getSetFields(exerciseInfo?.category))}
+                      </Text>
                     </View>
                     {set.isCompleted && (
                       <Ionicons name="checkmark-circle" size={18} color={Colors.success} />

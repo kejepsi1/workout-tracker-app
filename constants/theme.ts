@@ -32,6 +32,12 @@ export interface Exercise {
   id: string;
   name: string;
   type: ExerciseType;
+  // Raw category straight from exercise-library.json ('strength', 'cardio',
+  // 'stretching', 'plyometrics', 'powerlifting', 'olympic weightlifting',
+  // 'strongman'). Deliberately a plain string rather than a union: the dataset
+  // is external and may grow, and getSetFields() in constants/exercise-fields.ts
+  // already falls back sensibly for any value it doesn't recognise.
+  category: string;
   icon: string;
   primaryMuscle: string;
   secondaryMuscles: string[];

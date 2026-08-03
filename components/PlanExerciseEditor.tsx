@@ -1,5 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  getSetFields,
+  SET_FIELD_ALLOWS_DECIMAL,
+  SET_FIELD_LABELS,
+} from "../constants/exercise-fields";
 import { Colors, Exercise, PlanExercise, PlanSet, Spacing } from "../constants/theme";
 import { SetValueInput } from "./SetValueInput";
 
@@ -24,7 +29,10 @@ export function PlanExerciseEditor({
   onUpdateSet,
   onRemoveExercise,
 }: PlanExerciseEditorProps) {
-  const isCardio = exercise?.type === 'cardio';
+  // Same category-driven columns the active workout uses. They have to agree:
+  // buildSetsFromPlan() only carries across the fields the category tracks, so
+  // a target typed into a column the workout doesn't render would be dropped.
+  const fields = getSetFields(exercise?.category);
 
   return (
     <View style={styles.exerciseContainer}>
@@ -37,32 +45,29 @@ export function PlanExerciseEditor({
 
       <View style={styles.setLabels}>
         <Text style={[styles.label, { width: 40 }]}>Set</Text>
-        <Text style={[styles.label, { flex: 1 }]}>
-          {isCardio ? 'Time (sec)' : 'Weight (kg)'}
-        </Text>
-        <Text style={[styles.label, { flex: 1 }]}>Reps</Text>
+        {fields.map(field => (
+          <Text key={field} style={[styles.label, { flex: 1 }]}>
+            {SET_FIELD_LABELS[field]}
+          </Text>
+        ))}
+        {fields.length === 1 && <View style={{ flex: 1 }} />}
         <View style={{ width: 40 }} />
       </View>
 
       {planExercise.sets.map((set, setIdx) => {
-        const mainVal = isCardio ? set.duration : set.weight;
-
         return (
           <View key={set.id} style={styles.setRow}>
             <Text style={styles.setText}>{setIdx + 1}</Text>
 
-            {/* Target Value Input (Weight / Duration) */}
-            <SetValueInput
-              value={mainVal}
-              allowDecimal={!isCardio}
-              onChangeValue={(val) => onUpdateSet(setIdx, isCardio ? 'duration' : 'weight', val)}
-            />
-
-            {/* Target Reps Input */}
-            <SetValueInput
-              value={set.reps}
-              onChangeValue={(val) => onUpdateSet(setIdx, 'reps', val)}
-            />
+            {fields.map(field => (
+              <SetValueInput
+                key={field}
+                value={set[field]}
+                allowDecimal={SET_FIELD_ALLOWS_DECIMAL[field]}
+                onChangeValue={(val) => onUpdateSet(setIdx, field, val)}
+              />
+            ))}
+            {fields.length === 1 && <View style={{ flex: 1 }} />}
 
             <TouchableOpacity onPress={() => onRemoveSet(setIdx)} style={styles.removeSetButton}>
               <Ionicons name="close-circle" size={22} color={Colors.border} />

@@ -2,6 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  formatSetValues,
+  getPrimarySetField,
+  getSetFields,
+  SET_FIELD_BEST_LABELS,
+  SET_FIELD_UNITS,
+} from "../../constants/exercise-fields";
 import { BorderRadius, Colors, SetEntry, Spacing } from "../../constants/theme";
 import { useWorkout } from "../../hooks/use-workout";
 
@@ -16,7 +23,10 @@ export default function ExerciseDetail() {
   const { exercises, sessions } = useWorkout();
 
   const exerciseInfo = exercises.find(e => e.id === id);
-  const isCardio = exerciseInfo?.type === 'cardio';
+  // The exercise's category decides both what a set is measured in and which of
+  // those measurements a personal best is taken from.
+  const fields = getSetFields(exerciseInfo?.category);
+  const bestField = getPrimarySetField(exerciseInfo?.category);
 
   // Every session-exercise entry across all sessions that logged this exact
   // exercise, matched by id (not name - more robust than the name-based
@@ -38,12 +48,12 @@ export default function ExerciseDetail() {
     let max = 0;
     for (const entry of history) {
       for (const set of entry.sets) {
-        const val = isCardio ? set.duration : set.weight;
+        const val = set[bestField];
         if (val && val > max) max = val;
       }
     }
     return max;
-  }, [history, isCardio]);
+  }, [history, bestField]);
 
   if (!exerciseInfo) {
     return (
@@ -69,10 +79,10 @@ export default function ExerciseDetail() {
 
         <View style={styles.statCard}>
           <Text style={styles.statValue}>
-            {bestValue > 0 ? (isCardio ? `${bestValue}s` : `${bestValue}kg`) : '—'}
+            {bestValue > 0 ? `${bestValue}${SET_FIELD_UNITS[bestField]}` : '—'}
           </Text>
           <Text style={styles.statLabel}>
-            {isCardio ? 'Longest Set Logged' : 'Heaviest Weight Logged'}
+            {SET_FIELD_BEST_LABELS[bestField]}
           </Text>
         </View>
 
@@ -115,9 +125,7 @@ export default function ExerciseDetail() {
                   <View key={set.id} style={styles.setRow}>
                     <Text style={styles.setNumber}>{setIdx + 1}</Text>
                     <Text style={styles.setValue}>
-                      {isCardio
-                        ? `${set.duration || 0}s x ${set.reps || 0}`
-                        : `${set.weight || 0}kg x ${set.reps || 0}`}
+                      {formatSetValues(set, fields)}
                     </Text>
                     {set.isCompleted && (
                       <Ionicons name="checkmark-circle" size={16} color={Colors.success} />
