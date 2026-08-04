@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../components/Button";
@@ -33,6 +33,23 @@ export default function CreatePlan() {
 
   return (
     <View style={styles.container}>
+      {/* The name field autoFocuses, so the keyboard is up the moment this
+          modal opens and the swipe-down gesture is unreliable. An explicit
+          Cancel is the only guaranteed way out. */}
+      <Stack.Screen
+        options={{
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            >
+              <Text style={styles.headerButton}>Cancel</Text>
+            </TouchableOpacity>
+          ),
+        }}
+      />
+
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.inputSection}>
           <Text style={styles.label}>Plan Name</Text>
@@ -96,6 +113,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  headerButton: {
+    color: Colors.primary,
+    fontSize: 17,
   },
   content: {
     padding: Spacing.md,

@@ -1,9 +1,30 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { AuthProviderId, AuthUser } from '../constants/theme';
 
 const STORAGE_KEY = '@workout_tracker_auth';
+
+/**
+ * True only inside the Expo Go client.
+ *
+ * `Constants.appOwnership` is deprecated in SDK 54 in favour of
+ * `executionEnvironment`. A dev build reports `bare` and a store build reports
+ * `standalone`, so the bypass below is structurally unreachable in anything
+ * shipped - it cannot become a production auth hole.
+ */
+export const IS_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+// Stable id on purpose: cloud sync keys the remote record by user id, so a
+// fixed one means the mock backup survives sign-out/sign-in and app reloads.
+const DEV_USER: Omit<AuthUser, 'provider'> = {
+  id: 'dev-user',
+  name: 'Dev Tester',
+  email: 'dev@workouttracker.test',
+};
+
+const createDevUser = (provider: AuthProviderId): AuthUser => ({ ...DEV_USER, provider });
 
 /**
  * Client ids from the Google Cloud console (APIs & Services -> Credentials).
@@ -133,6 +154,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithApple = useCallback(async () => {
     setSigningInWith('apple');
     try {
+      // Expo Go has no Apple Authentication native module, so the real call
+      // would reject before showing anything. Resolve a fixed dev identity
+      // instead so the protected routing and cloud sync are still testable.
+      if (IS_EXPO_GO) {
+        console.warn('[auth] Expo Go: bypassing native Apple sign-in, using mock user.');
+        return await persist(createDevUser('apple'));
+      }
+
       const credential = await AppleAuthentication.signInAsync({
         requestedScopes: [
           AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
@@ -169,6 +198,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     setSigningInWith('google');
     try {
+      // Same bypass as Apple - loadGoogle() would throw on the missing
+      // RNGoogleSignin TurboModule before any sheet could open.
+      if (IS_EXPO_GO) {
+        console.warn('[auth] Expo Go: bypassing native Google sign-in, using mock user.');
+        return await persist(createDevUser('google'));
+      }
+
       const { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } = loadGoogle();
 
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
@@ -201,7 +237,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       // Apple exposes no sign-out API - revoking is done from iOS Settings - so
       // dropping the stored session is all there is to do on that side.
-      if (user?.provider === 'google') {
+      // Skipped in Expo Go: the session there is a mock, and loadGoogle() would
+      // throw on the absent native module for no benefit.
+      if (user?.provider === 'google' && !IS_EXPO_GO) {
         // Signing in proves the native module exists, but `googleModule` is
         // null again after a reload, so this may need to load it. Any failure
         // is caught below and the local session is cleared regardless.

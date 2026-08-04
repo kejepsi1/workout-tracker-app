@@ -184,7 +184,7 @@ export interface WorkoutSession {
 
 ## 7. Current Status & Known Issues (Follow-ups)
 *   **Data Validation:** `constants/exercise-library.json` must remain strict JSON (no trailing commas), as a single error breaks the entire import.
-*   **String Matching Fragility:** `app/history.tsx` max-lift stats currently match exercises by exact `name` strings (`"Power Cleans"`, `"Back Squats"`). This needs to be refactored to match by exercise `id` instead to avoid issues with dataset naming convention variations.
+*   **~~String Matching Fragility~~ (FIXED):** `app/history.tsx` used to match its max-lift stats by exact `name` string (`"Power Cleans"`, `"Back Squats"`). Neither string exists in the dataset — it holds `"Power Clean"` and twelve separate squat variants — so both stats rendered `—` for the life of the screen. `collectMaxLifts()` now groups every logged set by `exerciseId` and resolves the display name from the library, so the dataset's naming conventions can drift without breaking the stats. **Never match an exercise by `name`**: the id is the only thing a persisted session and the library agree on.
 
 *Please keep all these rules in mind when assisting with this project!*
 

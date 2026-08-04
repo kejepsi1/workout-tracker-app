@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ExerciseListItem } from "../../components/ExerciseListItem";
@@ -32,6 +32,24 @@ export default function ExerciseSelect() {
 
   return (
     <View style={styles.container}>
+      {/* Explicit dismissal so leaving never depends on the swipe-down gesture
+          alone - that gesture can be blocked by an open keyboard or a
+          scrolling list, which would otherwise strand the user in the modal.
+          Merges with the title registered in _layout.tsx. */}
+      <Stack.Screen
+        options={{
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            >
+              <Text style={styles.headerButton}>Cancel</Text>
+            </TouchableOpacity>
+          ),
+        }}
+      />
+
       <View style={styles.searchContainer}>
         <Ionicons name="search" size={20} color={Colors.textSecondary} style={styles.searchIcon} />
         <TextInput
@@ -83,6 +101,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  headerButton: {
+    color: Colors.primary,
+    fontSize: 17,
   },
   searchContainer: {
     flexDirection: 'row',

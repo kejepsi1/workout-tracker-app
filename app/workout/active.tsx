@@ -210,10 +210,15 @@ export default function ActiveWorkout() {
   };
 
   const addSet = (exerciseIndex: number) => {
-    if (!activeWorkout) return;
-    const currentSets = sessionExercises[exerciseIndex].sets;
+    // Both guards matter: activeWorkout is null for a frame after Finish/
+    // Discard, and the index can outlive its exercise if a queued tap lands
+    // after removeExercise has spliced the list.
+    const currentExercise = sessionExercises[exerciseIndex];
+    if (!activeWorkout || !currentExercise) return;
+
+    const currentSets = currentExercise.sets;
     const nextSetIndex = currentSets.length;
-    const exerciseId = sessionExercises[exerciseIndex].exerciseId;
+    const exerciseId = currentExercise.exerciseId;
 
     const { isSuggested, ...values } = getSuggestedSet(exerciseId, nextSetIndex, currentSets);
 
@@ -316,7 +321,14 @@ export default function ActiveWorkout() {
     );
   };
 
-  const updateSet = (exerciseIndex: number, setIndex: number, field: keyof SetEntry, value: any) => {
+  // `value` is narrowed from `any`: numeric fields commit `number | undefined`
+  // (undefined is a cleared field, never 0) and isCompleted commits a boolean.
+  const updateSet = (
+    exerciseIndex: number,
+    setIndex: number,
+    field: keyof SetEntry,
+    value: number | boolean | undefined,
+  ) => {
     setActiveWorkout(prev => {
       if (!prev) return prev;
       return {
@@ -398,10 +410,14 @@ export default function ActiveWorkout() {
         .map(ex => {
           const fields = fieldsFor(ex.exerciseId);
 
-          // Filter out invalid/untouched sets and strip the temporary _isSuggested flag
-          const validSets = ex.sets
+          // Filter out invalid/untouched sets and strip the temporary
+          // _isSuggested flag. Explicitly typed rather than `any`: the return
+          // annotation is what forces every runtime-only field to be stripped
+          // here, so a future ActiveSetEntry flag can't leak into persisted
+          // history, AsyncStorage or the cloud-sync payload.
+          const validSets: SetEntry[] = ex.sets
             .filter(set => !isSetEmpty(set, fields) && !isUntouchedSuggestion(set))
-            .map(({ _isSuggested, ...rest }: any) => rest);
+            .map(({ _isSuggested, ...rest }: ActiveSetEntry): SetEntry => rest);
 
           return { ...ex, sets: validSets };
         })

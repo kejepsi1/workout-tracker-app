@@ -37,10 +37,16 @@ interface WorkoutContextType {
   clearPending: () => void;
   startPlan: (plan: TrainingPlan) => void;
   deleteSession: (id: string) => void;
+  /** False until AsyncStorage has hydrated plans and sessions. */
+  isLoaded: boolean;
   /** ISO timestamp of the last successful push, or null if this account has never synced. */
   lastSyncedAt: string | null;
   /** Pushes the current plans and sessions. No-op when signed out. */
   syncData: () => Promise<void>;
+  /** Developer Menu only: clears plans and sessions, on device and in storage. Does not sync. */
+  wipeLocalData: () => Promise<void>;
+  /** Developer Menu only: merges generated sessions into history. Does not sync. */
+  injectSessions: (generated: WorkoutSession[]) => void;
 }
 
 // Plans persisted before detailed plans existed stored a flat `exerciseIds:
@@ -282,6 +288,37 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     setActivePlanId(null);
   }, []);
 
+  // --- Developer Menu escape hatches (components/DevMenuModal.tsx) ---
+  //
+  // Neither of these calls requestSync(), unlike every other mutation here.
+  // The dev menu offers "Force Cloud Sync" as its own separate action, and a
+  // wipe that pushed would empty the remote record too - pushes are
+  // last-write-wins - collapsing two deliberately distinct test actions into
+  // one. Keeping them local means a wipe can be undone by signing back in.
+
+  const wipeLocalData = useCallback(async () => {
+    // Scoped to this provider's own two keys rather than AsyncStorage.clear().
+    // The mock cloud, the sync stamp, the auth session and the settings each
+    // live under their own key owned by another module; clearing one of those
+    // from here would leave that module's in-memory copy diverged from storage
+    // until the next reload.
+    await AsyncStorage.multiRemove([STORAGE_KEYS.PLANS, STORAGE_KEYS.SESSIONS]);
+    setPlans([]);
+    setSessions([]);
+    // The save effects above will promptly write "[]" back to both keys. That
+    // is fine - it hydrates to the same empty state the removal produced.
+  }, []);
+
+  const injectSessions = useCallback((generated: WorkoutSession[]) => {
+    // Re-sorted rather than prepended: generated sessions carry historical
+    // dates, and `sessions` must stay newest-first (callers slice from the
+    // front instead of sorting, and the history suggestion reads the most
+    // recent entry). Same sort mergeCloudData applies for the same reason.
+    setSessions(prev => [...generated, ...prev].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    ));
+  }, []);
+
   // Arms the next workout with a plan. The plan's predefined sets are read
   // straight off `plans` by active.tsx (via activePlanId), so nothing goes
   // through the pendingExercises buffer here - that would drop the targets.
@@ -308,10 +345,19 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
       removePendingExercise,
       clearPending,
       startPlan,
+      isLoaded,
       lastSyncedAt,
       syncData,
+      wipeLocalData,
+      injectSessions,
     }}>
-      {children}
+      {/* Children stay unmounted until AsyncStorage has hydrated, so no screen
+          can render against empty `plans`/`sessions` and flash "no plans yet"
+          before the real data lands. Gated here rather than in RootNavigator on
+          purpose: consuming this context up there would subscribe the root
+          navigator to `activeWorkout`, re-rendering it on every keystroke of an
+          active workout. */}
+      {isLoaded ? children : null}
     </WorkoutContext.Provider>
   );
 }

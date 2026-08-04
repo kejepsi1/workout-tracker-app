@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
+import Constants from "expo-constants";
 import { Stack } from "expo-router";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from "react-native";
 import { Button } from "../components/Button";
+import { DevMenuModal } from "../components/DevMenuModal";
 import { BorderRadius, Colors, Spacing } from "../constants/theme";
 import { useAuth } from "../hooks/use-auth";
 import { REST_DURATION_OPTIONS, useSettings } from "../hooks/use-settings";
@@ -53,6 +55,12 @@ const formatLastSynced = (iso: string) => {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 };
 
+// Read from app.json rather than hardcoded, so it can't drift from the build.
+const APP_VERSION = `App v${Constants.expoConfig?.version ?? '1.0'}`;
+
+/** How long the version string has to be held to reveal the Developer Menu. */
+const DEV_MENU_HOLD_MS = 2000;
+
 const formatDuration = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
@@ -63,6 +71,7 @@ export default function SettingsScreen() {
   const { settings, updateSettings } = useSettings();
   const { plans, sessions, lastSyncedAt } = useWorkout();
   const { user, signOut } = useAuth();
+  const [isDevMenuVisible, setIsDevMenuVisible] = useState(false);
 
   // Confirmed like every other destructive action here - and worth confirming
   // even though nothing is lost: training data lives in its own AsyncStorage
@@ -209,6 +218,26 @@ export default function SettingsScreen() {
       {/* Outside the card: it is an action, not a list row. Caller passes
           layout only - the Button owns its fill, padding and radius. */}
       <Button title="Sign Out" variant="danger" onPress={handleSignOut} style={styles.signOut} />
+
+      {/* Hidden trigger for the Developer Menu: a two-second hold on the
+          version string. Deliberately has no accessibilityRole and no press
+          feedback - it must read as a caption, not as a control. hitSlop
+          rather than a box, per the rule that inline text isn't a Button.
+
+          Both the trigger and the modal are gated on __DEV__, which Expo Go
+          sets true and a release build sets false, so none of this ships. Drop
+          the two guards if it's ever wanted in a TestFlight build. */}
+      <Pressable
+        onLongPress={__DEV__ ? () => setIsDevMenuVisible(visible => !visible) : undefined}
+        delayLongPress={DEV_MENU_HOLD_MS}
+        hitSlop={Spacing.md}
+      >
+        <Text style={styles.version}>{APP_VERSION}</Text>
+      </Pressable>
+
+      {__DEV__ ? (
+        <DevMenuModal visible={isDevMenuVisible} onClose={() => setIsDevMenuVisible(false)} />
+      ) : null}
     </ScrollView>
   );
 }
@@ -227,6 +256,12 @@ const styles = StyleSheet.create({
   },
   signOut: {
     marginBottom: Spacing.md,
+  },
+  version: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    textAlign: 'center',
+    paddingVertical: Spacing.sm,
   },
   sectionTitle: {
     color: Colors.textSecondary,

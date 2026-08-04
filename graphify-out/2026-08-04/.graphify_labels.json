@@ -1,6 +1,6 @@
 {
   "0": "active.tsx",
-  "1": "Button.tsx",
+  "1": "mock-data.ts",
   "2": "expo",
   "3": "theme.ts",
   "4": "use-workout.tsx",
@@ -18,13 +18,13 @@
   "16": "expo-router",
   "17": "expo-splash-screen",
   "18": "app.config.ts",
-  "19": "expo-dev-client",
+  "19": "use-workout-store.tsx",
   "20": "expo-system-ui",
   "21": "expo-constants",
   "22": "expo-web-browser",
   "23": "react",
   "24": "@expo/vector-icons",
-  "25": "use-auth.tsx",
+  "25": "expo",
   "26": "@react-native-google-signin/google-signin",
   "27": "react-native-gesture-handler",
   "28": "react-native-reanimated",
@@ -37,6 +37,5 @@
   "35": "react-native-safe-area-context",
   "36": "react-native",
   "37": "@react-native-async-storage/async-storage",
-  "38": "use-workout-store.tsx",
-  "39": "expo"
+  "38": "expo-apple-authentication"
 }
