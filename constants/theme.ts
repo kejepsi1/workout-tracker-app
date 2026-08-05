@@ -138,3 +138,13 @@ export interface ActiveWorkoutState {
   planId?: string;
   exercises: ActiveSessionExercise[];
 }
+
+// A swap requested from the exercise picker, waiting for the active workout to
+// apply it. Its own buffer rather than a flag on `pendingExercises`: that one
+// appends, and a swap replaces.
+export interface PendingSwap {
+  /** The SessionExercise being replaced - its position and id both survive. */
+  sessionExerciseId: string;
+  /** The exercise chosen to replace it. */
+  exercise: Exercise;
+}

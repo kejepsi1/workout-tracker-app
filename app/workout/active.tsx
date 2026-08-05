@@ -1,12 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActionSheet, ActionSheetAction } from "../../components/ActionSheet";
 import { Button } from "../../components/Button";
 import { ExerciseNameLink } from "../../components/ExerciseNameLink";
 import { RestTimerBar } from "../../components/RestTimerBar";
 import { SetValueInput } from "../../components/SetValueInput";
+import { SwipeableSetRow } from "../../components/SwipeableSetRow";
 import {
   getSetFields,
   pickSetFields,
@@ -17,7 +19,7 @@ import {
   supportsWarmupSets,
 } from "../../constants/exercise-fields";
 import { isEmptySetValue } from "../../constants/set-values";
-import { ActiveSetEntry, Colors, PlanSet, SetEntry, Spacing } from "../../constants/theme";
+import { ActiveSetEntry, Colors, Exercise, PlanSet, SetEntry, Spacing } from "../../constants/theme";
 import { generateWarmupSets } from "../../utils/warmup-calculator";
 import { useFocusScroll } from "../../hooks/use-focus-scroll";
 import { useRestTimer } from "../../hooks/use-rest-timer";
@@ -34,6 +36,8 @@ export default function ActiveWorkout() {
     setActiveWorkout,
     activePlanId,
     clearPending,
+    pendingSwap,
+    clearPendingSwap,
     exercises,
     plans
   } = useWorkout();
@@ -179,6 +183,65 @@ export default function ActiveWorkout() {
     }
   }, [pendingExercises, activeWorkout, clearPending]);
 
+  // Applies a swap requested from the picker. Replaces the target exercise in
+  // place - same slot, same SessionExercise id, so the row doesn't jump and its
+  // React key stays put - rather than appending, which is what made "Swap"
+  // behave like a second "Add".
+  //
+  // Only the set COUNT survives a swap. Every value is erased and every set is
+  // marked unfinished, because none of it was performed on the exercise now
+  // occupying the slot - a weight logged against Back Squats is not a Leg Press
+  // weight, even though both log the same columns.
+  //
+  // The blanks are left genuinely empty rather than pre-filled from the new
+  // exercise's history the way a freshly added exercise would be: "erase" is
+  // meant to be visible, and greyed suggestions reappearing in the fields read
+  // as though nothing had been cleared.
+  useEffect(() => {
+    if (!pendingSwap || !activeWorkout) return;
+
+    const { sessionExerciseId, exercise } = pendingSwap;
+
+    setActiveWorkout(prev => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        exercises: prev.exercises.map(ex => {
+          // No match means the swap outlived the workout it was meant for (a
+          // pick abandoned into a new session). Left as a no-op, and cleared
+          // below either way - which is why this buffer needs no other guard.
+          if (ex.id !== sessionExerciseId) return ex;
+
+          return {
+            ...ex,
+            exerciseId: exercise.id,
+            // Built from scratch, never spread over the old set: a spread would
+            // carry the outgoing exercise's weight and reps straight back in.
+            // Omitting the value fields leaves them undefined, which is what
+            // "empty" means here - never 0, which would read as a real target.
+            // _isSuggested is left off too: these are blanks, not placeholders.
+            sets: ex.sets.map(set => ({
+              // Kept so React doesn't tear down and rebuild every row. Set ids
+              // only have to be unique within their exercise, which still holds.
+              id: set.id,
+              isCompleted: false,
+            })),
+          };
+        }),
+      };
+    });
+
+    clearPendingSwap();
+    // Deps are the buffer and its clearer only. activeWorkout is read in the
+    // guard but left out on purpose: it changes on every keystroke, and
+    // including it would re-invoke this effect throughout the session. Not a
+    // correctness risk - clearPendingSwap batches with the write above, so any
+    // re-run finds pendingSwap already null and returns at the guard - but the
+    // buffer is what this effect is actually waiting on, so that is what it
+    // watches.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSwap, clearPendingSwap]);
+
   // Timer: Calculate elapsed seconds inside the interval
   useEffect(() => {
     if (!activeWorkout) return;
@@ -319,6 +382,110 @@ export default function ActiveWorkout() {
         }
       ]
     );
+  };
+
+  // Which exercise's action sheet is open, by position. Safe to hold an index:
+  // the sheet covers the screen, so nothing can reorder the list underneath it.
+  const [menuExerciseIndex, setMenuExerciseIndex] = useState<number | null>(null);
+
+  const menuSessionExercise =
+    menuExerciseIndex === null ? undefined : sessionExercises[menuExerciseIndex];
+
+  const menuExerciseInfo: Exercise | undefined = menuSessionExercise
+    ? exercises.find(e => e.id === menuSessionExercise.exerciseId)
+    : undefined;
+
+  const openExerciseMenu = (exerciseIndex: number) => {
+    // A live keyboard would sit on top of a sheet anchored to the bottom edge.
+    Keyboard.dismiss();
+    setMenuExerciseIndex(exerciseIndex);
+  };
+
+  // Every per-exercise action, gathered behind the header's ellipsis. Replaces
+  // the row of bare icons that used to sit there, which had no labels and grew
+  // with each feature added.
+  //
+  // Recomputed each render rather than memoised: it's three object literals,
+  // and the deps would be handlers that are themselves rebuilt every render.
+  //
+  // Neither destructive handler is re-confirmed here - removeExercise and
+  // handleWarmup each open their own Alert, and red text is not a confirmation.
+  const buildExerciseMenuActions = (): ActionSheetAction[] => {
+    if (menuExerciseIndex === null || !menuSessionExercise) return [];
+
+    // Everything the handlers need is pulled into locals HERE, before any of
+    // them is defined. They don't run until the sheet has finished animating
+    // out, by which point menuExerciseIndex is already back to null - so no
+    // handler below may read that state, only these captured values.
+    //
+    // Two handles, deliberately: the index is what the existing local handlers
+    // take, and is safe because the sheet blocks interaction so the list can't
+    // reorder underneath it. The id is the durable one - it's the only handle
+    // that still means anything after crossing to another screen, where a
+    // position would be worthless.
+    const exerciseIndex = menuExerciseIndex;
+    const sessionExerciseId = menuSessionExercise.id;
+    const exerciseName = menuExerciseInfo?.name ?? 'this exercise';
+    const actions: ActionSheetAction[] = [];
+
+    // Loaded, rep-counted lifts only - a ramp is meaningless for a stretch or a
+    // run. Asked of exercise-fields.ts rather than matched against category
+    // strings here, so the rule lives in one place (see supportsWarmupSets).
+    // Still iOS-gated: the Alert.prompt it opens is a silent no-op on Android,
+    // so on Android the entry would be present but dead.
+    if (Platform.OS === 'ios' && supportsWarmupSets(menuExerciseInfo?.category)) {
+      actions.push({
+        label: 'Generate Warm-up Sets',
+        icon: 'flame-outline',
+        onPress: () => handleWarmup(exerciseIndex, exerciseName),
+      });
+    }
+
+    actions.push({
+      label: 'Swap Exercise',
+      icon: 'swap-horizontal',
+      // Carries the captured id, never the index: this is the one action that
+      // hands off to another screen, and it has to still identify the right
+      // exercise once the picker comes back.
+      // select.tsx reads it back off the route and answers with
+      // requestExerciseSwap, which the swap effect above drains.
+      onPress: () => router.push({
+        pathname: '/workout/select',
+        params: { swapTargetId: sessionExerciseId },
+      }),
+    });
+
+    actions.push({
+      label: 'Remove Exercise',
+      icon: 'trash-outline',
+      isDestructive: true,
+      onPress: () => removeExercise(exerciseIndex),
+    });
+
+    return actions;
+  };
+
+  // Removes a single set, reached by swiping its row left and tapping Delete.
+  //
+  // Identified by its *position*, never by `set.id`: those are only unique
+  // within an exercise (every exercise added through the picker starts with a
+  // set literally id'd '1'), so a session-wide id match would delete the wrong
+  // row. The owning exercise is matched by SessionExercise.id rather than an
+  // index so a queued tap can't land on a neighbour after removeExercise has
+  // spliced the list. Filtering by index rather than splicing keeps the update
+  // immutable, which setActiveWorkout requires.
+  const handleRemoveSet = (sessionExerciseId: string, setIndex: number) => {
+    setActiveWorkout(prev => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        exercises: prev.exercises.map(ex =>
+          ex.id === sessionExerciseId
+            ? { ...ex, sets: ex.sets.filter((_, i) => i !== setIndex) }
+            : ex
+        ),
+      };
+    });
   };
 
   // `value` is narrowed from `any`: numeric fields commit `number | undefined`
@@ -552,27 +719,19 @@ export default function ActiveWorkout() {
                     style={styles.exerciseTitle}
                     iconSize={18}
                   />
-                  {/* Grouped so the header stays a two-part row (name | actions)
-                      rather than letting space-between spread three children. */}
-                  <View style={styles.exerciseActions}>
-                    {/* Only for loaded, rep-counted lifts - a ramp is meaningless
-                        for a stretch or a run. Gated on iOS because the prompt
-                        it opens does nothing on Android. */}
-                    {Platform.OS === 'ios' && supportsWarmupSets(exerciseInfo?.category) && (
-                      <TouchableOpacity
-                        onPress={() => handleWarmup(exIdx, exerciseInfo?.name ?? 'this exercise')}
-                        accessibilityRole="button"
-                        accessibilityLabel="Add warm-up sets"
-                        // Reaches the 44pt target without boxing the icon.
-                        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                      >
-                        <Ionicons name="flame-outline" size={20} color={Colors.primary} />
-                      </TouchableOpacity>
-                    )}
-                    <TouchableOpacity onPress={() => removeExercise(exIdx)}>
-                      <Ionicons name="trash-outline" size={20} color={Colors.error} />
-                    </TouchableOpacity>
-                  </View>
+                  {/* One ellipsis opens every action for this exercise. Not
+                      platform-gated: <ActionSheet /> is plain JS, so unlike the
+                      ActionSheetIOS call it replaced it works on Android too. */}
+                  <TouchableOpacity
+                    onPress={() => openExerciseMenu(exIdx)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Actions for ${exerciseInfo?.name ?? 'this exercise'}`}
+                    // Reaches the 44pt target without boxing the icon, which
+                    // would grow every exercise header by ~18pt.
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  >
+                    <Ionicons name="ellipsis-horizontal" size={22} color={Colors.textSecondary} />
+                  </TouchableOpacity>
                 </View>
 
                 {/* Columns are driven by the exercise's category: weight/reps for
@@ -592,15 +751,17 @@ export default function ActiveWorkout() {
 
                 {sessionEx.sets.map((set, setIdx) => {
                   return (
-                    <View
+                    <SwipeableSetRow
                       key={set.id}
-                      style={styles.setRow}
-                      // Keyed by index, not set.id - ids aren't unique across
-                      // exercises (new ones all start at '1'). Indices are no
-                      // longer stable now that warm-up sets prepend, but that's
-                      // safe: prepending shifts every following row's y, so
-                      // onLayout re-fires and re-keys the measurements. Set
-                      // count only grows, so no stale keys are left behind.
+                      onDelete={() => handleRemoveSet(sessionEx.id, setIdx)}
+                      // Measurements are keyed by index, not set.id - ids aren't
+                      // unique across exercises (new ones all start at '1').
+                      // Indices aren't stable (warm-up sets prepend, swipe-delete
+                      // removes), but that's safe: any shift moves the following
+                      // rows' y, so onLayout re-fires and re-keys them. Deleting
+                      // can leave a stale entry at the old trailing index, which
+                      // is never read - scrollToRow is only ever called from a
+                      // row that's currently rendered.
                       onLayout={measureRow(sessionEx.id, setIdx)}
                     >
                       <Text style={styles.setText}>{setIdx + 1}</Text>
@@ -627,7 +788,7 @@ export default function ActiveWorkout() {
                           color={set.isCompleted ? Colors.primary : Colors.border}
                         />
                       </TouchableOpacity>
-                    </View>
+                    </SwipeableSetRow>
                   );
                 })}
 
@@ -653,6 +814,15 @@ export default function ActiveWorkout() {
           when the keyboard opens. Finish/Discard live in the header on this
           screen, so the bottom edge is free. */}
       <RestTimerBar timeLeft={restTimeLeft} isActive={isResting} onSkip={stopRest} />
+
+      {/* One sheet for the whole screen rather than one per exercise row: which
+          exercise it acts on is carried by menuExerciseIndex. */}
+      <ActionSheet
+        visible={menuExerciseIndex !== null}
+        title={menuExerciseInfo?.name}
+        actions={buildExerciseMenuActions()}
+        onClose={() => setMenuExerciseIndex(null)}
+      />
     </View>
   );
 }
@@ -705,11 +875,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: Colors.text,
   },
-  exerciseActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-  },
   setLabels: {
     flexDirection: 'row',
     marginBottom: Spacing.sm,
@@ -720,12 +885,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
   },
-  setRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.sm,
-    gap: Spacing.sm,
-  },
+  // The set row's own layout (direction, gap, bottom margin) lives in
+  // <SwipeableSetRow />: it has to sit inside the swiped area, while the margin
+  // has to sit outside it, and only the component knows which is which.
   setText: {
     width: 40,
     color: Colors.text,

@@ -13,12 +13,17 @@ const LINK_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 
 export default function Index() {
   const router = useRouter();
-  const { plans, sessions, clearPending, activeWorkout } = useWorkout();
+  const { plans, sessions, clearPending, clearPendingSwap, activeWorkout } = useWorkout();
 
+  // Both scratch buffers are dropped on the way back to Home, so an abandoned
+  // pick can't leak into the next workout. Cleared side by side rather than
+  // folding one into the other: active.tsx calls clearPending() from its own
+  // effect, and a swap must not be collected by that.
   useFocusEffect(
     useCallback(() => {
       clearPending();
-    }, [clearPending])
+      clearPendingSwap();
+    }, [clearPending, clearPendingSwap])
   );
 
   const startCustomWorkout = () => {

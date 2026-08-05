@@ -862,7 +862,7 @@
     "id": "Band_Skull_Crusher"
   },
   {
-    "name": "Barbell Ab Rollout",
+    "name": "Ab Rollout (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "compound",
@@ -888,7 +888,7 @@
     "id": "Barbell_Ab_Rollout"
   },
   {
-    "name": "Barbell Ab Rollout - On Knees",
+    "name": "Ab Rollout - On Knees (Barbell)",
     "force": "pull",
     "level": "expert",
     "mechanic": "compound",
@@ -914,7 +914,7 @@
     "id": "Barbell_Ab_Rollout_-_On_Knees"
   },
   {
-    "name": "Barbell Bench Press - Medium Grip",
+    "name": "Bench Press - Medium Grip (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -941,7 +941,7 @@
     "id": "Barbell_Bench_Press_-_Medium_Grip"
   },
   {
-    "name": "Barbell Curl",
+    "name": "Curl (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -967,7 +967,7 @@
     "id": "Barbell_Curl"
   },
   {
-    "name": "Barbell Curls Lying Against An Incline",
+    "name": "Curls Lying Against An Incline (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -990,7 +990,7 @@
     "id": "Barbell_Curls_Lying_Against_An_Incline"
   },
   {
-    "name": "Barbell Deadlift",
+    "name": "Deadlift (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1023,7 +1023,7 @@
     "id": "Barbell_Deadlift"
   },
   {
-    "name": "Barbell Full Squat",
+    "name": "Full Squat (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1053,7 +1053,7 @@
     "id": "Barbell_Full_Squat"
   },
   {
-    "name": "Barbell Glute Bridge",
+    "name": "Glute Bridge (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1078,7 +1078,7 @@
     "id": "Barbell_Glute_Bridge"
   },
   {
-    "name": "Barbell Guillotine Bench Press",
+    "name": "Guillotine Bench Press (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1105,7 +1105,7 @@
     "id": "Barbell_Guillotine_Bench_Press"
   },
   {
-    "name": "Barbell Hack Squat",
+    "name": "Hack Squat (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1132,7 +1132,7 @@
     "id": "Barbell_Hack_Squat"
   },
   {
-    "name": "Barbell Hip Thrust",
+    "name": "Hip Thrust (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1157,7 +1157,7 @@
     "id": "Barbell_Hip_Thrust"
   },
   {
-    "name": "Barbell Incline Bench Press - Medium Grip",
+    "name": "Incline Bench Press - Medium Grip (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -1184,7 +1184,7 @@
     "id": "Barbell_Incline_Bench_Press_-_Medium_Grip"
   },
   {
-    "name": "Barbell Incline Shoulder Raise",
+    "name": "Incline Shoulder Raise (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -1209,7 +1209,7 @@
     "id": "Barbell_Incline_Shoulder_Raise"
   },
   {
-    "name": "Barbell Lunge",
+    "name": "Lunge (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1237,7 +1237,7 @@
     "id": "Barbell_Lunge"
   },
   {
-    "name": "Barbell Rear Delt Row",
+    "name": "Rear Delt Row (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "compound",
@@ -1265,7 +1265,7 @@
     "id": "Barbell_Rear_Delt_Row"
   },
   {
-    "name": "Barbell Rollout from Bench",
+    "name": "Rollout from Bench (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1292,7 +1292,7 @@
     "id": "Barbell_Rollout_from_Bench"
   },
   {
-    "name": "Barbell Seated Calf Raise",
+    "name": "Seated Calf Raise (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "isolation",
@@ -1317,7 +1317,7 @@
     "id": "Barbell_Seated_Calf_Raise"
   },
   {
-    "name": "Barbell Shoulder Press",
+    "name": "Shoulder Press (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1344,7 +1344,7 @@
     "id": "Barbell_Shoulder_Press"
   },
   {
-    "name": "Barbell Shrug",
+    "name": "Shrug (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -1367,7 +1367,7 @@
     "id": "Barbell_Shrug"
   },
   {
-    "name": "Barbell Shrug Behind The Back",
+    "name": "Shrug Behind The Back (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -1393,7 +1393,7 @@
     "id": "Barbell_Shrug_Behind_The_Back"
   },
   {
-    "name": "Barbell Side Bend",
+    "name": "Side Bend (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -1418,7 +1418,7 @@
     "id": "Barbell_Side_Bend"
   },
   {
-    "name": "Barbell Side Split Squat",
+    "name": "Side Split Squat (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -1445,7 +1445,7 @@
     "id": "Barbell_Side_Split_Squat"
   },
   {
-    "name": "Barbell Squat",
+    "name": "Squat (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -1475,7 +1475,7 @@
     "id": "Barbell_Squat"
   },
   {
-    "name": "Barbell Squat To A Bench",
+    "name": "Squat To A Bench (Barbell)",
     "force": "push",
     "level": "expert",
     "mechanic": "compound",
@@ -1507,7 +1507,7 @@
     "id": "Barbell_Squat_To_A_Bench"
   },
   {
-    "name": "Barbell Step Ups",
+    "name": "Step Ups (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1535,7 +1535,7 @@
     "id": "Barbell_Step_Ups"
   },
   {
-    "name": "Barbell Walking Lunge",
+    "name": "Walking Lunge (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -1778,7 +1778,7 @@
     "id": "Bench_Sprint"
   },
   {
-    "name": "Bent-Arm Barbell Pullover",
+    "name": "Bent-Arm Pullover (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "compound",
@@ -1860,7 +1860,7 @@
     "id": "Bent-Knee_Hip_Raise"
   },
   {
-    "name": "Bent Over Barbell Row",
+    "name": "Bent Over Row (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "compound",
@@ -3995,7 +3995,7 @@
     "id": "Clock_Push-Up"
   },
   {
-    "name": "Close-Grip Barbell Bench Press",
+    "name": "Close-Grip Bench Press (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -4184,7 +4184,7 @@
     "id": "Close-Grip_Push-Up_off_of_a_Dumbbell"
   },
   {
-    "name": "Close-Grip Standing Barbell Curl",
+    "name": "Close-Grip Standing Curl (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -4597,7 +4597,7 @@
     "id": "Deadlift_with_Chains"
   },
   {
-    "name": "Decline Barbell Bench Press",
+    "name": "Decline Bench Press (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -6773,7 +6773,7 @@
     "id": "Frog_Sit-Ups"
   },
   {
-    "name": "Front Barbell Squat",
+    "name": "Front Squat (Barbell)",
     "force": "push",
     "level": "expert",
     "mechanic": "compound",
@@ -6802,7 +6802,7 @@
     "id": "Front_Barbell_Squat"
   },
   {
-    "name": "Front Barbell Squat To A Bench",
+    "name": "Front Squat To A Bench (Barbell)",
     "force": "push",
     "level": "expert",
     "mechanic": "compound",
@@ -7861,7 +7861,7 @@
     "id": "Hyperextensions_With_No_Hyperextension_Bench"
   },
   {
-    "name": "Incline Barbell Triceps Extension",
+    "name": "Incline Triceps Extension (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "isolation",
@@ -10179,7 +10179,7 @@
     "id": "Lying_Cable_Curl"
   },
   {
-    "name": "Lying Cambered Barbell Row",
+    "name": "Lying Cambered Row (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -10232,7 +10232,7 @@
     "id": "Lying_Close-Grip_Bar_Curl_On_High_Pulley"
   },
   {
-    "name": "Lying Close-Grip Barbell Triceps Extension Behind The Head",
+    "name": "Lying Close-Grip Triceps Extension Behind The Head (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "isolation",
@@ -10256,7 +10256,7 @@
     "id": "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head"
   },
   {
-    "name": "Lying Close-Grip Barbell Triceps Press To Chin",
+    "name": "Lying Close-Grip Triceps Press To Chin (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "isolation",
@@ -10352,7 +10352,7 @@
     "id": "Lying_Face_Up_Plate_Neck_Resistance"
   },
   {
-    "name": "Lying High Bench Barbell Curl",
+    "name": "Lying High Bench Curl (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "isolation",
@@ -11949,7 +11949,7 @@
     "id": "One_Arm_Supinated_Dumbbell_Triceps_Extension"
   },
   {
-    "name": "One Leg Barbell Squat",
+    "name": "One Leg Squat (Barbell)",
     "force": "push",
     "level": "expert",
     "mechanic": "compound",
@@ -12227,7 +12227,7 @@
     "id": "Palms-Down_Wrist_Curl_Over_A_Bench"
   },
   {
-    "name": "Palms-Up Barbell Wrist Curl Over A Bench",
+    "name": "Palms-Up Wrist Curl Over A Bench (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -13489,7 +13489,7 @@
     "id": "Reverse_Band_Sumo_Deadlift"
   },
   {
-    "name": "Reverse Barbell Curl",
+    "name": "Reverse Curl (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -13514,7 +13514,7 @@
     "id": "Reverse_Barbell_Curl"
   },
   {
-    "name": "Reverse Barbell Preacher Curls",
+    "name": "Reverse Preacher Curls (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "isolation",
@@ -14302,7 +14302,7 @@
     "id": "Seated_Band_Hamstring_Curl"
   },
   {
-    "name": "Seated Barbell Military Press",
+    "name": "Seated Military Press (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -14328,7 +14328,7 @@
     "id": "Seated_Barbell_Military_Press"
   },
   {
-    "name": "Seated Barbell Twist",
+    "name": "Seated Twist (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -14507,7 +14507,7 @@
     "id": "Seated_Calf_Raise"
   },
   {
-    "name": "Seated Close-Grip Concentration Barbell Curl",
+    "name": "Seated Close-Grip Concentration Curl (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "isolation",
@@ -14858,7 +14858,7 @@
     "id": "Seated_One-arm_Cable_Pulley_Rows"
   },
   {
-    "name": "Seated Palm-Up Barbell Wrist Curl",
+    "name": "Seated Palm-Up Wrist Curl (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -14882,7 +14882,7 @@
     "id": "Seated_Palm-Up_Barbell_Wrist_Curl"
   },
   {
-    "name": "Seated Palms-Down Barbell Wrist Curl",
+    "name": "Seated Palms-Down Wrist Curl (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -17021,7 +17021,7 @@
     "id": "Standing_Alternating_Dumbbell_Press"
   },
   {
-    "name": "Standing Barbell Calf Raise",
+    "name": "Standing Calf Raise (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "isolation",
@@ -17046,7 +17046,7 @@
     "id": "Standing_Barbell_Calf_Raise"
   },
   {
-    "name": "Standing Barbell Press Behind Neck",
+    "name": "Standing Press Behind Neck (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -17452,7 +17452,7 @@
     "id": "Standing_Dumbbell_Upright_Row"
   },
   {
-    "name": "Standing Front Barbell Raise Over Head",
+    "name": "Standing Front Raise Over Head (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "isolation",
@@ -17737,7 +17737,7 @@
     "id": "Standing_One-Arm_Dumbbell_Triceps_Extension"
   },
   {
-    "name": "Standing Overhead Barbell Triceps Extension",
+    "name": "Standing Overhead Triceps Extension (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "isolation",
@@ -17816,7 +17816,7 @@
     "id": "Standing_Palms-In_Dumbbell_Press"
   },
   {
-    "name": "Standing Palms-Up Barbell Behind The Back Wrist Curl",
+    "name": "Standing Palms-Up Behind The Back Wrist Curl (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -17989,7 +17989,7 @@
     "id": "Step_Mill"
   },
   {
-    "name": "Stiff-Legged Barbell Deadlift",
+    "name": "Stiff-Legged Deadlift (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "compound",
@@ -18043,7 +18043,7 @@
     "id": "Stiff-Legged_Dumbbell_Deadlift"
   },
   {
-    "name": "Stiff Leg Barbell Good Morning",
+    "name": "Stiff Leg Good Morning (Barbell)",
     "force": "push",
     "level": "beginner",
     "mechanic": "compound",
@@ -19017,7 +19017,7 @@
     "id": "Underhand_Cable_Pulldowns"
   },
   {
-    "name": "Upright Barbell Row",
+    "name": "Upright Row (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "compound",
@@ -19437,7 +19437,7 @@
     "id": "Weighted_Squat"
   },
   {
-    "name": "Wide-Grip Barbell Bench Press",
+    "name": "Wide-Grip Bench Press (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -19463,7 +19463,7 @@
     "id": "Wide-Grip_Barbell_Bench_Press"
   },
   {
-    "name": "Wide-Grip Decline Barbell Bench Press",
+    "name": "Wide-Grip Decline Bench Press (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",
@@ -19489,7 +19489,7 @@
     "id": "Wide-Grip_Decline_Barbell_Bench_Press"
   },
   {
-    "name": "Wide-Grip Decline Barbell Pullover",
+    "name": "Wide-Grip Decline Pullover (Barbell)",
     "force": "pull",
     "level": "intermediate",
     "mechanic": "compound",
@@ -19603,7 +19603,7 @@
     "id": "Wide-Grip_Rear_Pull-Up"
   },
   {
-    "name": "Wide-Grip Standing Barbell Curl",
+    "name": "Wide-Grip Standing Curl (Barbell)",
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
@@ -19627,7 +19627,7 @@
     "id": "Wide-Grip_Standing_Barbell_Curl"
   },
   {
-    "name": "Wide Stance Barbell Squat",
+    "name": "Wide Stance Squat (Barbell)",
     "force": "push",
     "level": "intermediate",
     "mechanic": "compound",

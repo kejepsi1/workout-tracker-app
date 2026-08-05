@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ActiveWorkoutState, Exercise, TrainingPlan, WorkoutSession } from '../constants/theme';
+import { ActiveWorkoutState, Exercise, PendingSwap, TrainingPlan, WorkoutSession } from '../constants/theme';
 import { mergeCloudData, pullCloudData, pushLocalDataToCloud } from '../services/cloud-sync';
 import { useAuth } from './use-auth';
 import { EXERCISE_LIBRARY } from './use-workout-store';
@@ -25,6 +25,8 @@ interface WorkoutContextType {
   plans: TrainingPlan[];
   sessions: WorkoutSession[];
   pendingExercises: Exercise[];
+  /** A swap awaiting the active workout. Kept apart from pendingExercises - that one appends. */
+  pendingSwap: PendingSwap | null;
   activePlanId: string | null;
   activeWorkout: ActiveWorkoutState | null;
   setActiveWorkout: React.Dispatch<React.SetStateAction<ActiveWorkoutState | null>>;
@@ -35,6 +37,8 @@ interface WorkoutContextType {
   addPendingExercise: (exercise: Exercise) => void;
   removePendingExercise: (index: number) => void;
   clearPending: () => void;
+  requestExerciseSwap: (sessionExerciseId: string, exercise: Exercise) => void;
+  clearPendingSwap: () => void;
   startPlan: (plan: TrainingPlan) => void;
   deleteSession: (id: string) => void;
   /** False until AsyncStorage has hydrated plans and sessions. */
@@ -80,6 +84,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const [plans, setPlans] = useState<TrainingPlan[]>([]);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [pendingExercises, setPendingExercises] = useState<Exercise[]>([]);
+  const [pendingSwap, setPendingSwap] = useState<PendingSwap | null>(null);
   const [activePlanId, setActivePlanId] = useState<string | null>(null);
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkoutState | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -288,6 +293,19 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     setActivePlanId(null);
   }, []);
 
+  // Deliberately NOT touched by clearPending(): active.tsx calls that from its
+  // pendingExercises effect, and coupling the two lifecycles would be one edit
+  // away from a swap being cleared before it was ever applied. A swap that
+  // outlives its workout is harmless on its own - the id matches nothing, so
+  // applying it is a no-op - and Home clears it explicitly on focus.
+  const requestExerciseSwap = useCallback((sessionExerciseId: string, exercise: Exercise) => {
+    setPendingSwap({ sessionExerciseId, exercise });
+  }, []);
+
+  const clearPendingSwap = useCallback(() => {
+    setPendingSwap(null);
+  }, []);
+
   // --- Developer Menu escape hatches (components/DevMenuModal.tsx) ---
   //
   // Neither of these calls requestSync(), unlike every other mutation here.
@@ -333,6 +351,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
       plans,
       sessions,
       pendingExercises,
+      pendingSwap,
       activePlanId,
       activeWorkout,
       setActiveWorkout,
@@ -344,6 +363,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
       addPendingExercise,
       removePendingExercise,
       clearPending,
+      requestExerciseSwap,
+      clearPendingSwap,
       startPlan,
       isLoaded,
       lastSyncedAt,

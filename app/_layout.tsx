@@ -2,6 +2,7 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider, DarkTheme } from "@react-navigation/native";
 import { Colors } from "../constants/theme";
@@ -110,22 +111,29 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    // Explicit provider so useSafeAreaInsets() is reliable everywhere - notably
-    // in workout/active.tsx, a headerShown:false fullScreenModal that has to
-    // inset itself. Without it, insets could read 0 and jam content under the notch.
-    <SafeAreaProvider>
-      {/* Outermost of the three: the navigator it gates wraps every other screen. */}
-      <AuthProvider>
-        <SettingsProvider>
-          <WorkoutProvider>
-            {/* Wraps both branches, so the login screen is dark too. */}
-            <ThemeProvider value={DarkTheme}>
-              <RootNavigator />
-              <StatusBar style="light" />
-            </ThemeProvider>
-          </WorkoutProvider>
-        </SettingsProvider>
-      </AuthProvider>
-    </SafeAreaProvider>
+    // Outermost wrapper, and it has to be here: expo-router/entry does NOT
+    // provide one, and without it react-native-gesture-handler's gestures (the
+    // swipe-to-delete on each set row in workout/active.tsx) are dead on
+    // Android. `flex: 1` is required - it defaults to auto and would collapse
+    // the whole app to zero height.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Explicit provider so useSafeAreaInsets() is reliable everywhere - notably
+          in workout/active.tsx, a headerShown:false fullScreenModal that has to
+          inset itself. Without it, insets could read 0 and jam content under the notch. */}
+      <SafeAreaProvider>
+        {/* Outermost of the three providers: the navigator it gates wraps every other screen. */}
+        <AuthProvider>
+          <SettingsProvider>
+            <WorkoutProvider>
+              {/* Wraps both branches, so the login screen is dark too. */}
+              <ThemeProvider value={DarkTheme}>
+                <RootNavigator />
+                <StatusBar style="light" />
+              </ThemeProvider>
+            </WorkoutProvider>
+          </SettingsProvider>
+        </AuthProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
