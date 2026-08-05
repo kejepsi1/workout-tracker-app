@@ -4,6 +4,7 @@ import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { ExerciseNameLink } from "../../components/ExerciseNameLink";
 import { formatSetValues, getSetFields } from "../../constants/exercise-fields";
 import { BorderRadius, Colors, Spacing } from "../../constants/theme";
+import { useSettings } from "../../hooks/use-settings";
 import { useWorkout } from "../../hooks/use-workout";
 
 export default function WorkoutDetail() {
@@ -13,6 +14,9 @@ export default function WorkoutDetail() {
   
   // Extract deleteSession from our hook
   const { sessions, plans, exercises, deleteSession } = useWorkout();
+  // The session was logged in kg whatever unit was on screen at the time, so
+  // this renders it in whatever unit is on screen now.
+  const { settings } = useSettings();
 
   const session = sessions.find(s => s.id === id);
   
@@ -88,7 +92,7 @@ export default function WorkoutDetail() {
                     <Text style={styles.setNumber}>{setIdx + 1}</Text>
                     <View style={styles.setDetails}>
                       <Text style={styles.setValue}>
-                        {formatSetValues(set, getSetFields(exerciseInfo?.category))}
+                        {formatSetValues(set, getSetFields(exerciseInfo?.category), settings.weightUnit)}
                       </Text>
                     </View>
                     {set.isCompleted && (

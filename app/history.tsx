@@ -3,7 +3,7 @@ import { Stack, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ExerciseNameLink } from "../components/ExerciseNameLink";
-import { getPrimarySetField, getSetFields, SET_FIELD_UNITS } from "../constants/exercise-fields";
+import { getPrimarySetField, getSetFieldUnits, getSetFields } from "../constants/exercise-fields";
 import { isEmptySetValue } from "../constants/set-values";
 import {
   ActiveSetEntry,
@@ -11,9 +11,12 @@ import {
   Colors,
   Exercise,
   Spacing,
+  WeightUnit,
   WorkoutSession,
 } from "../constants/theme";
+import { useSettings } from "../hooks/use-settings";
 import { useWorkout } from "../hooks/use-workout";
+import { toDisplayWeight, WEIGHT_UNIT_SUFFIX } from "../utils/unit-conversion";
 
 /** How many personal records the dashboard lists before it stops. */
 const TOP_LIFTS_SHOWN = 5;
@@ -61,14 +64,14 @@ const TOOLTIP_SLOT_HEIGHT = Spacing.lg;
 /**
  * Unit suffix for the tooltip readout, per series.
  *
- * Deliberately not `SET_FIELD_UNITS` - that maps `reps` to an empty string on
+ * Deliberately not `getSetFieldUnits` - that maps `reps` to an empty string on
  * purpose, so inline set summaries read "100kg × 5" rather than "100kg × 5
  * reps". A standalone readout needs the word.
  */
-const VOLUME_MODE_UNITS: Record<VolumeMode, string> = {
-  tonnage: 'kg',
+const volumeModeUnits = (weightUnit: WeightUnit): Record<VolumeMode, string> => ({
+  tonnage: WEIGHT_UNIT_SUFFIX[weightUnit],
   plyoReps: 'reps',
-};
+});
 
 // ---- Business logic (kept separate from the JSX below) ----
 
@@ -78,6 +81,7 @@ interface MaxLift {
   exerciseId: string;
   /** Undefined when the library no longer carries that id - see the UI fallback. */
   exercise?: Exercise;
+  /** In kg, the stored unit. Converted for display at the render site only. */
   weight: number;
 }
 
@@ -139,10 +143,13 @@ interface WeeklyVolume {
   plyoReps: number;
 }
 
-const VOLUME_MODE_LABELS: Record<VolumeMode, string> = {
-  tonnage: 'Tonnage (kg)',
+/** The two series, in the order the toggle shows them. */
+const VOLUME_MODES: VolumeMode[] = ['tonnage', 'plyoReps'];
+
+const volumeModeLabels = (weightUnit: WeightUnit): Record<VolumeMode, string> => ({
+  tonnage: `Tonnage (${WEIGHT_UNIT_SUFFIX[weightUnit]})`,
   plyoReps: 'Plyometrics (Reps)',
-};
+});
 
 /**
  * Whether an exercise's volume is measured as load moved.
@@ -313,9 +320,15 @@ const formatVolume = (value: number) => {
   return `${thousands >= 100 ? Math.round(thousands) : thousands.toFixed(1)}k`;
 };
 
-/** Exact, unabbreviated readout for the tooltip, e.g. "15,400 kg". */
-const formatExactVolume = (value: number, mode: VolumeMode) =>
-  `${Math.round(value).toLocaleString()} ${VOLUME_MODE_UNITS[mode]}`;
+/**
+ * Exact, unabbreviated readout for the tooltip, e.g. "15,400 kg".
+ *
+ * `value` arrives already in display units - the tonnage series is converted
+ * once where it is computed, so everything downstream of that (this readout,
+ * the y-axis ticks, the bar heights) is in one unit and needs no further maths.
+ */
+const formatExactVolume = (value: number, mode: VolumeMode, weightUnit: WeightUnit) =>
+  `${Math.round(value).toLocaleString()} ${volumeModeUnits(weightUnit)[mode]}`;
 
 /** Short label under a bar, e.g. "Aug 4" - the Monday the week started. */
 const formatWeekLabel = (weekStart: string) =>
@@ -324,6 +337,10 @@ const formatWeekLabel = (weekStart: string) =>
 export default function HistoryDashboard() {
   const router = useRouter();
   const { sessions, plans, exercises } = useWorkout();
+  const { settings } = useSettings();
+  const weightUnit = settings.weightUnit;
+  const setFieldUnits = getSetFieldUnits(weightUnit);
+  const volumeLabels = volumeModeLabels(weightUnit);
 
   const [volumeMode, setVolumeMode] = useState<VolumeMode>('tonnage');
 
@@ -339,9 +356,20 @@ export default function HistoryDashboard() {
   const heaviestLift = maxLifts[0];
 
   // Both series in one pass; the toggle below only picks which field to read.
+  //
+  // Tonnage is accumulated in kg (the unit every set is stored in) and
+  // converted once here, at the boundary, so the peak, the axis ticks, the bar
+  // heights and the tooltip all read the same already-converted number. Note
+  // the *sum* is converted rather than each set: converting per set would round
+  // to a tenth hundreds of times over and accumulate the error into the total.
+  // `plyoReps` is deliberately untouched - a rep is a rep in either unit.
   const weeklyVolume = useMemo(
-    () => collectWeeklyVolume(sessions, exercises),
-    [sessions, exercises],
+    () =>
+      collectWeeklyVolume(sessions, exercises).map(week => ({
+        ...week,
+        tonnage: toDisplayWeight(week.tonnage, weightUnit),
+      })),
+    [sessions, exercises, weightUnit],
   );
 
   // The scale every bar is drawn against. Zero when the user has logged nothing
@@ -370,7 +398,7 @@ export default function HistoryDashboard() {
             press with a single active look, whereas these two are a persistent
             either/or whose unselected half must stay visibly inert. */}
         <View style={styles.segmentedControl}>
-          {(Object.keys(VOLUME_MODE_LABELS) as VolumeMode[]).map(mode => {
+          {VOLUME_MODES.map(mode => {
             const isSelected = mode === volumeMode;
             return (
               <TouchableOpacity
@@ -381,7 +409,7 @@ export default function HistoryDashboard() {
                 accessibilityState={{ selected: isSelected }}
               >
                 <Text style={[styles.segmentText, isSelected && styles.segmentTextSelected]}>
-                  {VOLUME_MODE_LABELS[mode]}
+                  {volumeLabels[mode]}
                 </Text>
               </TouchableOpacity>
             );
@@ -446,7 +474,7 @@ export default function HistoryDashboard() {
                       onPress={() => setSelectedWeekIndex(isSelected ? null : index)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      accessibilityLabel={`Week of ${formatWeekLabel(week.weekStart)}, ${formatExactVolume(value, volumeMode)}`}
+                      accessibilityLabel={`Week of ${formatWeekLabel(week.weekStart)}, ${formatExactVolume(value, volumeMode, weightUnit)}`}
                     >
                       {/* Height is reserved whether or not this column is the
                           selected one - see TOOLTIP_SLOT_HEIGHT. The readout
@@ -457,7 +485,7 @@ export default function HistoryDashboard() {
                       <View style={styles.tooltipSlot}>
                         {isSelected ? (
                           <Text style={styles.tooltipText} numberOfLines={1}>
-                            {formatExactVolume(value, volumeMode)}
+                            {formatExactVolume(value, volumeMode, weightUnit)}
                           </Text>
                         ) : null}
                       </View>
@@ -508,7 +536,9 @@ export default function HistoryDashboard() {
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statValue}>
-            {heaviestLift ? `${heaviestLift.weight}${SET_FIELD_UNITS.weight}` : '—'}
+            {heaviestLift
+              ? `${toDisplayWeight(heaviestLift.weight, weightUnit)}${setFieldUnits.weight}`
+              : '—'}
           </Text>
           <Text style={styles.statLabel}>Heaviest Lift</Text>
         </View>
@@ -555,7 +585,7 @@ export default function HistoryDashboard() {
                   )}
                 </View>
                 <Text style={styles.recordValue}>
-                  {lift.weight}{SET_FIELD_UNITS.weight}
+                  {toDisplayWeight(lift.weight, weightUnit)}{setFieldUnits.weight}
                 </Text>
               </View>
             ))}

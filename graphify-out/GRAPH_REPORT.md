@@ -1,24 +1,24 @@
-# Graph Report - moja-pierwsza-apka  (2026-08-04)
+# Graph Report - moja-pierwsza-apka  (2026-08-05)
 
 ## Corpus Check
-- 47 files · ~174,930 words
+- 48 files · ~109,205 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 364 nodes · 722 edges · 40 communities (14 shown, 26 thin omitted)
+- 381 nodes · 795 edges · 40 communities (14 shown, 26 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.65)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2375e438`
+- Built from commit: `3ad658b5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- active.tsx
-- exercise-fields.ts
+- expo-font
+- mock-data.ts
 - expo
-- theme.ts
+- history.tsx
 - use-workout.tsx
 - package.json
 - settings.tsx
@@ -27,7 +27,7 @@
 - dependencies
 - Welcome to your Expo app 👋
 - eslint.config.js
-- expo-font
+- theme.ts
 - expo-dev-client
 - expo-image
 - expo-linking
@@ -39,7 +39,7 @@
 - expo-web-browser
 - react
 - @expo/vector-icons
-- history.tsx
+- active.tsx
 - @react-native-google-signin/google-signin
 - react-native-gesture-handler
 - react-native-reanimated
@@ -64,45 +64,41 @@
 6. `Exercise` - 16 edges
 7. `expo` - 14 edges
 8. `expo-router` - 13 edges
-9. `isEmptySetValue()` - 11 edges
-10. `useAuth()` - 11 edges
+9. `ActiveWorkout()` - 13 edges
+10. `isEmptySetValue()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Index()` --calls--> `useWorkout()`  [EXTRACTED]
-  app/index.tsx → hooks/use-workout.tsx
-- `LoginScreen()` --calls--> `useAuth()`  [EXTRACTED]
-  app/login.tsx → hooks/use-auth.tsx
 - `usePlanEditor()` --indirect_call--> `normalizePlanSet()`  [INFERRED]
   hooks/use-plan-editor.ts → constants/set-values.ts
 - `RootNavigator()` --calls--> `useAuth()`  [EXTRACTED]
   app/_layout.tsx → hooks/use-auth.tsx
 - `HistoryEntry` --references--> `SetEntry`  [EXTRACTED]
   app/exercises/[id].tsx → constants/theme.ts
+- `ExerciseDetail()` --calls--> `useWorkout()`  [EXTRACTED]
+  app/exercises/[id].tsx → hooks/use-workout.tsx
+- `ExerciseLibrary()` --calls--> `useWorkout()`  [EXTRACTED]
+  app/exercises/index.tsx → hooks/use-workout.tsx
 
 ## Import Cycles
 - None detected.
 
 ## Communities (40 total, 26 thin omitted)
 
-### Community 0 - "active.tsx"
-Cohesion: 0.09
-Nodes (30): ActiveWorkout(), styles, ActionSheet(), ActionSheetAction, ActionSheetProps, styles, PlanExerciseEditorProps, styles (+22 more)
-
-### Community 1 - "exercise-fields.ts"
-Cohesion: 0.13
-Nodes (26): ExerciseDetail(), HistoryEntry, styles, styles, WorkoutDetail(), CATEGORY_SET_FIELDS, DEFAULT_SET_FIELDS, formatSetValues() (+18 more)
+### Community 1 - "mock-data.ts"
+Cohesion: 0.15
+Nodes (18): DevActionId, DevMenuModal(), DevMenuModalProps, styles, SetField, SetValues, SessionExercise, resetMockCloud() (+10 more)
 
 ### Community 2 - "expo"
-Cohesion: 0.06
-Nodes (30): backgroundColor, backgroundImage, foregroundImage, monochromeImage, adaptiveIcon, edgeToEdgeEnabled, package, predictiveBackGestureEnabled (+22 more)
+Cohesion: 0.07
+Nodes (28): backgroundColor, backgroundImage, foregroundImage, monochromeImage, adaptiveIcon, edgeToEdgeEnabled, package, predictiveBackGestureEnabled (+20 more)
 
-### Community 3 - "theme.ts"
-Cohesion: 0.09
-Nodes (31): styles, Index(), LINK_HIT_SLOP, styles, LoginScreen(), styles, styles, Button() (+23 more)
+### Community 3 - "history.tsx"
+Cohesion: 0.10
+Nodes (32): collectMaxLifts(), collectWeeklyVolume(), formatExactVolume(), formatVolume(), formatWeekLabel(), fromDateKey(), HistoryDashboard(), isPerformedSet() (+24 more)
 
 ### Community 4 - "use-workout.tsx"
-Cohesion: 0.11
-Nodes (32): ExerciseLibrary(), CreatePlan(), styles, PlanDetail(), styles, ExerciseSelect(), PlanExerciseEditor(), ActiveWorkoutState (+24 more)
+Cohesion: 0.16
+Nodes (21): ActiveWorkoutState, CloudBackup, PendingSwap, WorkoutSession, createId(), LegacyTrainingPlan, migratePlans(), STORAGE_KEYS (+13 more)
 
 ### Community 5 - "package.json"
 Cohesion: 0.10
@@ -110,7 +106,7 @@ Nodes (19): eslint, eslint-config-expo, devDependencies, eslint, eslint-config-e
 
 ### Community 6 - "settings.tsx"
 Cohesion: 0.09
-Nodes (29): RootNavigator(), formatDuration(), formatLastSynced(), SettingsScreen(), styles, DevActionId, DevMenuModal(), DevMenuModalProps (+21 more)
+Nodes (28): plugins, RootNavigator(), LoginScreen(), styles, formatDuration(), formatLastSynced(), SettingsScreen(), styles (+20 more)
 
 ### Community 7 - "Project: Workout Tracker (Mobile App)"
 Cohesion: 0.17
@@ -128,33 +124,37 @@ Nodes (9): expo, expo-status-bar, expo-symbols, dependencies, expo, expo-status-
 Cohesion: 0.33
 Nodes (5): Get a fresh project, Get started, Join the community, Learn more, Welcome to your Expo app 👋
 
-### Community 25 - "history.tsx"
-Cohesion: 0.12
-Nodes (26): collectMaxLifts(), collectWeeklyVolume(), formatExactVolume(), formatVolume(), formatWeekLabel(), fromDateKey(), HistoryDashboard(), isPerformedSet() (+18 more)
+### Community 12 - "theme.ts"
+Cohesion: 0.07
+Nodes (50): ExerciseLibrary(), styles, MaxLift, Index(), LINK_HIT_SLOP, styles, CreatePlan(), styles (+42 more)
 
-### Community 39 - "use-workout-store.tsx"
+### Community 25 - "active.tsx"
+Cohesion: 0.10
+Nodes (41): ExerciseDetail(), HistoryEntry, styles, ActiveWorkout(), styles, styles, WorkoutDetail(), ExerciseNameLink() (+33 more)
+
+### Community 38 - "use-workout-store.tsx"
 Cohesion: 0.31
 Nodes (8): ExerciseType, EQUIPMENT_ICON_MAP, EXERCISE_LIBRARY, mapCategory(), mapExercise(), mapIcon(), mapType(), RawExercise
 
 ## Knowledge Gaps
-- **150 isolated node(s):** `name`, `slug`, `version`, `orientation`, `icon` (+145 more)
+- **153 isolated node(s):** `name`, `slug`, `version`, `orientation`, `icon` (+148 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `plugins` connect `expo` to `history.tsx`?**
+- **Why does `expo` connect `expo` to `settings.tsx`?**
   _High betweenness centrality (0.098) - this node is a cross-community bridge._
-- **Why does `expo-router` connect `history.tsx` to `active.tsx`, `exercise-fields.ts`, `expo`, `theme.ts`, `use-workout.tsx`, `settings.tsx`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+- **Why does `plugins` connect `settings.tsx` to `expo`, `theme.ts`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+- **Why does `expo-router` connect `theme.ts` to `active.tsx`, `history.tsx`, `settings.tsx`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **What connects `name`, `slug`, `version` to the rest of the system?**
-  _150 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `active.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.08961593172119488 - nodes in this community are weakly interconnected._
-- **Should `exercise-fields.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.1310344827586207 - nodes in this community are weakly interconnected._
+  _153 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `mock-data.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.14761904761904762 - nodes in this community are weakly interconnected._
 - **Should `expo` be split into smaller, more focused modules?**
-  _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._
-- **Should `theme.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09230769230769231 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
+- **Should `history.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.09915966386554621 - nodes in this community are weakly interconnected._

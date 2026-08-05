@@ -5,11 +5,13 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   formatSetValues,
   getPrimarySetField,
+  getSetFieldUnits,
   getSetFields,
   SET_FIELD_BEST_LABELS,
-  SET_FIELD_UNITS,
+  toDisplaySetValue,
 } from "../../constants/exercise-fields";
 import { BorderRadius, Colors, SetEntry, Spacing } from "../../constants/theme";
+import { useSettings } from "../../hooks/use-settings";
 import { useWorkout } from "../../hooks/use-workout";
 
 interface HistoryEntry {
@@ -21,6 +23,8 @@ interface HistoryEntry {
 export default function ExerciseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { exercises, sessions } = useWorkout();
+  const { settings } = useSettings();
+  const weightUnit = settings.weightUnit;
 
   const exerciseInfo = exercises.find(e => e.id === id);
   // The exercise's category decides both what a set is measured in and which of
@@ -44,6 +48,10 @@ export default function ExerciseDetail() {
     return entries;
   }, [sessions, id]);
 
+  // Taken over the stored (kg) values and converted once at the end rather than
+  // per set: converting first would round every candidate before comparing
+  // them, and rounding is not order-preserving at the tenth. Comparison is
+  // monotonic under conversion, so the winner is the same either way.
   const bestValue = useMemo(() => {
     let max = 0;
     for (const entry of history) {
@@ -79,7 +87,9 @@ export default function ExerciseDetail() {
 
         <View style={styles.statCard}>
           <Text style={styles.statValue}>
-            {bestValue > 0 ? `${bestValue}${SET_FIELD_UNITS[bestField]}` : '—'}
+            {bestValue > 0
+              ? `${toDisplaySetValue(bestField, bestValue, weightUnit)}${getSetFieldUnits(weightUnit)[bestField]}`
+              : '—'}
           </Text>
           <Text style={styles.statLabel}>
             {SET_FIELD_BEST_LABELS[bestField]}
@@ -125,7 +135,7 @@ export default function ExerciseDetail() {
                   <View key={set.id} style={styles.setRow}>
                     <Text style={styles.setNumber}>{setIdx + 1}</Text>
                     <Text style={styles.setValue}>
-                      {formatSetValues(set, fields)}
+                      {formatSetValues(set, fields, weightUnit)}
                     </Text>
                     {set.isCompleted && (
                       <Ionicons name="checkmark-circle" size={16} color={Colors.success} />

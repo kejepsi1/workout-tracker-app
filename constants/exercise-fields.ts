@@ -1,5 +1,6 @@
+import { toDisplayWeight, toStorageWeight, WEIGHT_UNIT_SUFFIX } from '../utils/unit-conversion';
 import { isEmptySetValue } from './set-values';
-import { SetEntry } from './theme';
+import { SetEntry, WeightUnit } from './theme';
 
 /** The set fields a user can actually log a number into. */
 export type SetField = 'weight' | 'reps' | 'duration' | 'distance';
@@ -7,19 +8,97 @@ export type SetField = 'weight' | 'reps' | 'duration' | 'distance';
 /** A set stripped down to just its numeric fields. */
 export type SetValues = Pick<SetEntry, SetField>;
 
-export const SET_FIELD_LABELS: Record<SetField, string> = {
-  weight: 'Weight (kg)',
-  reps: 'Reps',
-  duration: 'Time (sec)',
-  distance: 'Distance (km)',
+/**
+ * Column headers and unit suffixes, per display unit.
+ *
+ * Functions rather than the plain records these used to be: only `weight` moves
+ * with the user's preference, but it moves on every screen that renders a set,
+ * so the preference has to be threaded through here rather than each caller
+ * patching a "kg" string of its own. Both tables are built once per unit, so the
+ * returned object is a stable reference and safe in a hook dependency list.
+ */
+const SET_FIELD_LABELS_BY_UNIT: Record<WeightUnit, Record<SetField, string>> = {
+  kg: buildLabels('kg'),
+  lbs: buildLabels('lbs'),
 };
 
-export const SET_FIELD_UNITS: Record<SetField, string> = {
-  weight: 'kg',
-  reps: '',
-  duration: 's',
-  distance: 'km',
+const SET_FIELD_UNITS_BY_UNIT: Record<WeightUnit, Record<SetField, string>> = {
+  kg: buildUnits('kg'),
+  lbs: buildUnits('lbs'),
 };
+
+function buildLabels(weightUnit: WeightUnit): Record<SetField, string> {
+  return {
+    weight: `Weight (${WEIGHT_UNIT_SUFFIX[weightUnit]})`,
+    reps: 'Reps',
+    duration: 'Time (sec)',
+    distance: 'Distance (km)',
+  };
+}
+
+function buildUnits(weightUnit: WeightUnit): Record<SetField, string> {
+  return {
+    weight: WEIGHT_UNIT_SUFFIX[weightUnit],
+    // Empty on purpose, so an inline summary reads "100kg × 5" and not
+    // "100kg × 5 reps". A standalone readout has to add the word itself.
+    reps: '',
+    duration: 's',
+    distance: 'km',
+  };
+}
+
+export const getSetFieldLabels = (weightUnit: WeightUnit): Record<SetField, string> =>
+  SET_FIELD_LABELS_BY_UNIT[weightUnit];
+
+export const getSetFieldUnits = (weightUnit: WeightUnit): Record<SetField, string> =>
+  SET_FIELD_UNITS_BY_UNIT[weightUnit];
+
+/**
+ * Stored value -> the number to render, for one field.
+ *
+ * Only `weight` is stored in a unit that differs from the displayed one;
+ * reps, seconds and km are unit-agnostic and pass straight through.
+ *
+ * An empty value (`undefined`, `null` or `0`) is returned untouched rather than
+ * converted. Feeding `undefined` to the converter would yield `NaN`, and
+ * coercing it to `0` would turn a blank field into a deliberate-looking target -
+ * which is the zeroes bug the whole `isEmptySetValue` convention exists to
+ * prevent. The two wrappers below are the only places a set value crosses the
+ * storage/display boundary.
+ */
+// Overloaded so a caller that already has a definite number (the plan editor,
+// whose input always commits one) gets a `number` back and doesn't have to
+// widen its own types to absorb an `undefined` that can't occur.
+export function toDisplaySetValue(field: SetField, value: number, weightUnit: WeightUnit): number;
+export function toDisplaySetValue(
+  field: SetField,
+  value: number | undefined,
+  weightUnit: WeightUnit,
+): number | undefined;
+export function toDisplaySetValue(
+  field: SetField,
+  value: number | undefined,
+  weightUnit: WeightUnit,
+): number | undefined {
+  if (field !== 'weight' || isEmptySetValue(value)) return value;
+  return toDisplayWeight(value as number, weightUnit);
+}
+
+/** The number the user typed -> the value to store. Mirror of the above. */
+export function toStorageSetValue(field: SetField, value: number, weightUnit: WeightUnit): number;
+export function toStorageSetValue(
+  field: SetField,
+  value: number | undefined,
+  weightUnit: WeightUnit,
+): number | undefined;
+export function toStorageSetValue(
+  field: SetField,
+  value: number | undefined,
+  weightUnit: WeightUnit,
+): number | undefined {
+  if (field !== 'weight' || isEmptySetValue(value)) return value;
+  return toStorageWeight(value as number, weightUnit);
+}
 
 // Headline for the personal-best stat, keyed on the exercise's primary field.
 export const SET_FIELD_BEST_LABELS: Record<SetField, string> = {
@@ -97,10 +176,21 @@ export const pickSetFields = (source: Partial<SetValues>, fields: SetField[]): S
     return values;
   }, {});
 
-/** Human-readable summary of a logged set, e.g. "100kg × 5" or "600s × 2.5km". */
-export const formatSetValues = (source: Partial<SetValues>, fields: SetField[]): string => {
+/**
+ * Human-readable summary of a logged set, e.g. "100kg × 5" or "600s × 2.5km".
+ *
+ * `source` holds stored values, so the weight is converted here as well as
+ * labelled - swapping the suffix alone would print a kg number under an "lbs"
+ * sign, which is worse than not offering the preference at all.
+ */
+export const formatSetValues = (
+  source: Partial<SetValues>,
+  fields: SetField[],
+  weightUnit: WeightUnit,
+): string => {
+  const units = getSetFieldUnits(weightUnit);
   const parts = fields
     .filter(field => !isEmptySetValue(source[field]))
-    .map(field => `${source[field]}${SET_FIELD_UNITS[field]}`);
+    .map(field => `${toDisplaySetValue(field, source[field], weightUnit)}${units[field]}`);
   return parts.length > 0 ? parts.join(' × ') : '-';
 };

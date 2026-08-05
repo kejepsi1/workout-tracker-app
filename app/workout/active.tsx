@@ -10,16 +10,19 @@ import { RestTimerBar } from "../../components/RestTimerBar";
 import { SetValueInput } from "../../components/SetValueInput";
 import { SwipeableSetRow } from "../../components/SwipeableSetRow";
 import {
+  getSetFieldLabels,
   getSetFields,
   pickSetFields,
   SET_FIELD_ALLOWS_DECIMAL,
-  SET_FIELD_LABELS,
   SetField,
   SetValues,
   supportsWarmupSets,
+  toDisplaySetValue,
+  toStorageSetValue,
 } from "../../constants/exercise-fields";
 import { isEmptySetValue } from "../../constants/set-values";
 import { ActiveSetEntry, Colors, Exercise, PlanSet, SetEntry, Spacing } from "../../constants/theme";
+import { WEIGHT_UNIT_SUFFIX } from "../../utils/unit-conversion";
 import { generateWarmupSets } from "../../utils/warmup-calculator";
 import { useFocusScroll } from "../../hooks/use-focus-scroll";
 import { useRestTimer } from "../../hooks/use-rest-timer";
@@ -45,6 +48,13 @@ export default function ActiveWorkout() {
   const [elapsed, setElapsed] = useState(0);
   const insets = useSafeAreaInsets();
   const { settings } = useSettings();
+  // Sets are stored in kg and rendered in whichever unit the user picked, so
+  // every value crossing into or out of a <SetValueInput /> below goes through
+  // toDisplaySetValue / toStorageSetValue. Nothing in activeWorkout is ever
+  // held in display units - that keeps handleFinish's saved session canonical
+  // without it needing to know the preference exists.
+  const weightUnit = settings.weightUnit;
+  const setFieldLabels = getSetFieldLabels(weightUnit);
   // Focusing a set input pulls its whole exercise block into view rather than
   // letting the keyboard snap to the single row and hide the exercise's name.
   const {
@@ -311,7 +321,13 @@ export default function ActiveWorkout() {
   const applyWarmupSets = (exerciseIndex: number, input?: string) => {
     // Some locales type a decimal comma; parseFloat would stop at it.
     const targetWeight = parseFloat((input ?? '').trim().replace(',', '.'));
-    const warmupSets = generateWarmupSets(targetWeight);
+    // Handed over in the user's own unit, deliberately unconverted: the ramp
+    // snaps to whichever plates that unit is loaded with (2.5kg / 5lb), which
+    // it can only do if it sees the number the user actually typed. The
+    // weights that come back are already kg, so they drop straight into the
+    // workout below. NaN needs no guard - generateWarmupSets rejects any
+    // non-finite target and returns [], which fires the alert.
+    const warmupSets = generateWarmupSets(targetWeight, weightUnit);
 
     if (warmupSets.length === 0) {
       Alert.alert(
@@ -347,7 +363,9 @@ export default function ActiveWorkout() {
   const handleWarmup = (exerciseIndex: number, exerciseName: string) => {
     Alert.prompt(
       "Warm-Up Sets",
-      `Target working weight for ${exerciseName}? Warm-up sets will be added before your working sets.`,
+      // The unit is named because this is a bare numeric field with no column
+      // header to infer it from, unlike every other weight input in the app.
+      `Target working weight for ${exerciseName}, in ${WEIGHT_UNIT_SUFFIX[weightUnit]}? Warm-up sets will be added before your working sets.`,
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -742,7 +760,7 @@ export default function ActiveWorkout() {
                   <Text style={[styles.label, { width: 40 }]}>Set</Text>
                   {fields.map(field => (
                     <Text key={field} style={[styles.label, { flex: 1 }]}>
-                      {SET_FIELD_LABELS[field]}
+                      {setFieldLabels[field]}
                     </Text>
                   ))}
                   {fields.length === 1 && <View style={{ flex: 1 }} />}
@@ -769,10 +787,14 @@ export default function ActiveWorkout() {
                       {fields.map(field => (
                         <SetValueInput
                           key={field}
-                          value={set[field]}
+                          // Converted on the way in and straight back out on
+                          // the way to updateSet, so the stored set stays kg.
+                          value={toDisplaySetValue(field, set[field], weightUnit)}
                           allowDecimal={SET_FIELD_ALLOWS_DECIMAL[field]}
                           isSuggested={set._isSuggested}
-                          onChangeValue={(val) => updateSet(exIdx, setIdx, field, val)}
+                          onChangeValue={(val) =>
+                            updateSet(exIdx, setIdx, field, toStorageSetValue(field, val, weightUnit))
+                          }
                           onFocus={() => scrollToRow(sessionEx.id, setIdx)}
                         />
                       ))}

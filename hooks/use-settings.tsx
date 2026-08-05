@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
-import { Settings } from '../constants/theme';
+import { Settings, WeightUnit } from '../constants/theme';
 
 const STORAGE_KEY = '@workout_tracker_settings';
 
@@ -9,10 +9,14 @@ export const DEFAULT_SETTINGS: Settings = {
   restTimerDuration: 90,
   vibrateOnRestComplete: true,
   autoFillFromHistory: true,
+  weightUnit: 'kg',
 };
 
 /** Rest lengths offered on the settings screen, in seconds. */
 export const REST_DURATION_OPTIONS = [60, 90, 120, 180];
+
+/** Units offered on the settings screen, in display order. */
+export const WEIGHT_UNIT_OPTIONS: WeightUnit[] = ['kg', 'lbs'];
 
 interface SettingsContextType {
   settings: Settings;

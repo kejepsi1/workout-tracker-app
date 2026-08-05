@@ -1,0 +1,292 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1785721238.886364,
+    "ast_hash": "12ddd5486c430734b6416018857f8fc2",
+    "semantic_hash": ""
+  },
+  ".claude/settings.local.json": {
+    "mtime": 1785874864.0278084,
+    "ast_hash": "efc3846580b0ecb926bbd7ca0d73ce6a",
+    "semantic_hash": ""
+  },
+  ".vscode/extensions.json": {
+    "mtime": 1784838787.8865435,
+    "ast_hash": "b2354ba0225f5689d13651ec0fac0de0",
+    "semantic_hash": ""
+  },
+  ".vscode/settings.json": {
+    "mtime": 1784838787.888052,
+    "ast_hash": "6b9302c1f72c315e90233c7539c48c9f",
+    "semantic_hash": ""
+  },
+  "app.json": {
+    "mtime": 1785797317.738744,
+    "ast_hash": "9b65b17c0ad9be20d3aeb30fa95ff326",
+    "semantic_hash": ""
+  },
+  "app/_layout.tsx": {
+    "mtime": 1785874870.657738,
+    "ast_hash": "d69d8f01fba129352ca4038e7f70d7c3",
+    "semantic_hash": ""
+  },
+  "app/exercises/[id].tsx": {
+    "mtime": 1785930374.9530215,
+    "ast_hash": "67e44460e5be4bf2a7268ba7d5f8e305",
+    "semantic_hash": ""
+  },
+  "app/exercises/index.tsx": {
+    "mtime": 1785233294.6861997,
+    "ast_hash": "bb42cd080285427ccf5a23d8310f6378",
+    "semantic_hash": ""
+  },
+  "app/history.tsx": {
+    "mtime": 1785930474.5085819,
+    "ast_hash": "f3f8c9fcf69120fe999acef8381a3d8b",
+    "semantic_hash": ""
+  },
+  "app/index.tsx": {
+    "mtime": 1785876558.6029513,
+    "ast_hash": "3fa38fdbdd781b049accb9a9021cd25a",
+    "semantic_hash": ""
+  },
+  "app/plans/[id].tsx": {
+    "mtime": 1785706444.2960913,
+    "ast_hash": "bddf57d6ebb31384bb50bd853302d6b8",
+    "semantic_hash": ""
+  },
+  "app/plans/create.tsx": {
+    "mtime": 1785801130.4421718,
+    "ast_hash": "8b50133d41ada5e7ca3bb6c0b6d6b65d",
+    "semantic_hash": ""
+  },
+  "app/settings.tsx": {
+    "mtime": 1785930249.9625115,
+    "ast_hash": "6d5b8c26f0685abecf48bb20947d9224",
+    "semantic_hash": ""
+  },
+  "app/workout/[id].tsx": {
+    "mtime": 1785930350.4522161,
+    "ast_hash": "644be04ad597489ca59f22a57a559de5",
+    "semantic_hash": ""
+  },
+  "app/workout/active.tsx": {
+    "mtime": 1785930977.584687,
+    "ast_hash": "fee13f20cd4678ae285275190f9fdf63",
+    "semantic_hash": ""
+  },
+  "app/workout/select.tsx": {
+    "mtime": 1785876520.29304,
+    "ast_hash": "6d63165d834988d635360267e38a2c48",
+    "semantic_hash": ""
+  },
+  "components/Button.tsx": {
+    "mtime": 1785720678.4073586,
+    "ast_hash": "c2803762b6915ed9ed53a6f99a6c99a0",
+    "semantic_hash": ""
+  },
+  "components/ExerciseListItem.tsx": {
+    "mtime": 1785233338.3254273,
+    "ast_hash": "b9a10a0fb673d35eb6639ab9e4cfd61d",
+    "semantic_hash": ""
+  },
+  "components/ExerciseNameLink.tsx": {
+    "mtime": 1785718290.74919,
+    "ast_hash": "a8b583a990e8e80dcaca754f8cad5c42",
+    "semantic_hash": ""
+  },
+  "components/PlanExerciseEditor.tsx": {
+    "mtime": 1785930337.51915,
+    "ast_hash": "2cbb63bc2a2884cb032a70e2632866e1",
+    "semantic_hash": ""
+  },
+  "components/RestTimerBar.tsx": {
+    "mtime": 1785720849.7027462,
+    "ast_hash": "30dd08f4408e20d8ff94d9e71a30fe77",
+    "semantic_hash": ""
+  },
+  "components/SetValueInput.tsx": {
+    "mtime": 1785764416.2748525,
+    "ast_hash": "eaeb3be72b1c01298a25616a22a7452c",
+    "semantic_hash": ""
+  },
+  "constants/exercise-fields.ts": {
+    "mtime": 1785930332.2497349,
+    "ast_hash": "efd073e39efe7aa96db7c1639fbadfa9",
+    "semantic_hash": ""
+  },
+  "constants/exercise-library.json": {
+    "mtime": 1785929567.5013928,
+    "ast_hash": "02608fab03b6972e34df3c821e8f3404",
+    "semantic_hash": ""
+  },
+  "constants/set-values.ts": {
+    "mtime": 1785715336.0690591,
+    "ast_hash": "77982c64ee2ae2dc7a670fa6227e0e6c",
+    "semantic_hash": ""
+  },
+  "constants/theme.ts": {
+    "mtime": 1785930178.2076132,
+    "ast_hash": "0b6e8a7bc2d15c37ca4c650d4616584b",
+    "semantic_hash": ""
+  },
+  "eslint.config.js": {
+    "mtime": 1784838787.8815436,
+    "ast_hash": "560a864580ad8107fbbf8d6d452c82fe",
+    "semantic_hash": ""
+  },
+  "hooks/use-plan-editor.ts": {
+    "mtime": 1785715350.828663,
+    "ast_hash": "0ce9635fd5c9326fcea7ca37b392604b",
+    "semantic_hash": ""
+  },
+  "hooks/use-rest-timer.ts": {
+    "mtime": 1785720071.0391502,
+    "ast_hash": "8d271bbd09b8d92a2cbb26d2508c97b4",
+    "semantic_hash": ""
+  },
+  "hooks/use-settings.tsx": {
+    "mtime": 1785930202.5658734,
+    "ast_hash": "986e1eedebd473232c7f6c1f06f35bca",
+    "semantic_hash": ""
+  },
+  "hooks/use-workout-store.tsx": {
+    "mtime": 1785716199.1127138,
+    "ast_hash": "31183ada2061ca0b4fc5a9978ce686e6",
+    "semantic_hash": ""
+  },
+  "hooks/use-workout.tsx": {
+    "mtime": 1785876501.6789937,
+    "ast_hash": "cbfef5bdb0653546daa5167ae7538d65",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1785797171.7557693,
+    "ast_hash": "418f0635062aaf3109af90542472d1d6",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1784838787.8885436,
+    "ast_hash": "54dc64d62868350b1d819e47e2ac8e9a",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1785855021.5069728,
+    "ast_hash": "3e459a1302a25a0c38789e5b1b4a0ddc",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1784838787.8895438,
+    "ast_hash": "e22acbc85bc1f0b21dd2d4fbb55488b7",
+    "semantic_hash": ""
+  },
+  "assets/images/android-icon-background.png": {
+    "mtime": 1784838787.892044,
+    "ast_hash": "2d65569cc0e2afdcea0af9f9902d4173",
+    "semantic_hash": ""
+  },
+  "assets/images/android-icon-foreground.png": {
+    "mtime": 1784838787.8935437,
+    "ast_hash": "72e71a9c846c6aa4ae32476641a00e18",
+    "semantic_hash": ""
+  },
+  "assets/images/android-icon-monochrome.png": {
+    "mtime": 1784838787.8945453,
+    "ast_hash": "1e097dab989759fc0b69440092ca22cd",
+    "semantic_hash": ""
+  },
+  "assets/images/favicon.png": {
+    "mtime": 1784838787.8950443,
+    "ast_hash": "d9f444efbdfbe7931aa93beada07318a",
+    "semantic_hash": ""
+  },
+  "assets/images/icon.png": {
+    "mtime": 1784838787.899044,
+    "ast_hash": "cb975bba2216ce10a60e6c0ffe9941a2",
+    "semantic_hash": ""
+  },
+  "assets/images/partial-react-logo.png": {
+    "mtime": 1784838787.9005444,
+    "ast_hash": "8f14e478886737f3323a2ac79c833749",
+    "semantic_hash": ""
+  },
+  "assets/images/react-logo.png": {
+    "mtime": 1784838787.901545,
+    "ast_hash": "695d5a1c6f29a689130f3aaa573aec6e",
+    "semantic_hash": ""
+  },
+  "assets/images/react-logo@2x.png": {
+    "mtime": 1784838787.902544,
+    "ast_hash": "b507e7f2c91ebc8fe24dee79ccb3b600",
+    "semantic_hash": ""
+  },
+  "assets/images/react-logo@3x.png": {
+    "mtime": 1784838787.9035437,
+    "ast_hash": "8a4d0e5b845044e56e3b2df627d01cfd",
+    "semantic_hash": ""
+  },
+  "assets/images/splash-icon.png": {
+    "mtime": 1784838787.9045444,
+    "ast_hash": "97dae5a0e62ad8551d8a31897b425e63",
+    "semantic_hash": ""
+  },
+  "hooks/use-focus-scroll.ts": {
+    "mtime": 1785764570.4652226,
+    "ast_hash": "9f16b4a99af4b6c0652bf1d14cc92fb0",
+    "semantic_hash": ""
+  },
+  "app/login.tsx": {
+    "mtime": 1785796713.1894603,
+    "ast_hash": "0078d0d14f1b3448ec58180e90ae00ed",
+    "semantic_hash": ""
+  },
+  "hooks/use-auth.tsx": {
+    "mtime": 1785801054.6626663,
+    "ast_hash": "c2ca4a3df03ac5da8ab6bb6d14ae77de",
+    "semantic_hash": ""
+  },
+  "app.config.ts": {
+    "mtime": 1785797331.7443843,
+    "ast_hash": "13f33ce677e80aac86eaeba728c85903",
+    "semantic_hash": ""
+  },
+  "eas.json": {
+    "mtime": 1785797338.1040354,
+    "ast_hash": "60bc43da9761b55ef59333a15186796f",
+    "semantic_hash": ""
+  },
+  "services/cloud-sync.ts": {
+    "mtime": 1785801077.1545951,
+    "ast_hash": "ac702d85501eeeff38eb1c48e0f87dac",
+    "semantic_hash": ""
+  },
+  "utils/warmup-calculator.ts": {
+    "mtime": 1785933539.4181767,
+    "ast_hash": "23c7d0ab75389ba26cc0e54a5e3da90c",
+    "semantic_hash": ""
+  },
+  "components/DevMenuModal.tsx": {
+    "mtime": 1785852157.4239838,
+    "ast_hash": "d8f754c50af3550164057e97cee10c62",
+    "semantic_hash": ""
+  },
+  "utils/mock-data.ts": {
+    "mtime": 1785851961.4638739,
+    "ast_hash": "4c5139d93d63c8395720963636bfe06d",
+    "semantic_hash": ""
+  },
+  "components/SwipeableSetRow.tsx": {
+    "mtime": 1785874729.827994,
+    "ast_hash": "f71ab9ccb67e1f7009ea648a5c1fb756",
+    "semantic_hash": ""
+  },
+  "components/ActionSheet.tsx": {
+    "mtime": 1785876167.035983,
+    "ast_hash": "4a1994a24273768578652eb6deab3ec9",
+    "semantic_hash": ""
+  },
+  "utils/unit-conversion.ts": {
+    "mtime": 1785930193.5359123,
+    "ast_hash": "73d13911ca490c577f74fcba3e862a8b",
+    "semantic_hash": ""
+  }
+}

@@ -7,7 +7,7 @@ import { Button } from "../components/Button";
 import { DevMenuModal } from "../components/DevMenuModal";
 import { BorderRadius, Colors, Spacing } from "../constants/theme";
 import { useAuth } from "../hooks/use-auth";
-import { REST_DURATION_OPTIONS, useSettings } from "../hooks/use-settings";
+import { REST_DURATION_OPTIONS, useSettings, WEIGHT_UNIT_OPTIONS } from "../hooks/use-settings";
 import { useWorkout } from "../hooks/use-workout";
 
 // Grouped iOS-style list section: an uppercase caption over a rounded card.
@@ -155,6 +155,36 @@ export default function SettingsScreen() {
             trackColor={{ false: Colors.border, true: Colors.primary }}
             thumbColor={Colors.text}
           />
+        </Row>
+      </Section>
+
+      {/* A display preference, not a data migration - which is what the footer
+          is there to promise. Every weight stays stored in kg, so switching
+          back and forth is free and nothing already logged is rewritten. */}
+      <Section
+        title="Units"
+        footer="Changes how weights are shown and typed everywhere. Your logged history isn't altered - it's just converted for display."
+      >
+        <Row label="Weight Unit" isLast>
+          <View style={styles.segmented}>
+            {WEIGHT_UNIT_OPTIONS.map(unit => {
+              const isSelected = settings.weightUnit === unit;
+              return (
+                <Pressable
+                  key={unit}
+                  onPress={() => updateSettings({ weightUnit: unit })}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  accessibilityLabel={unit === 'kg' ? 'Kilograms' : 'Pounds'}
+                  style={[styles.segment, styles.unitSegment, isSelected && styles.segmentSelected]}
+                >
+                  <Text style={[styles.segmentText, isSelected && styles.segmentTextSelected]}>
+                    {unit}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </Row>
       </Section>
 
@@ -340,6 +370,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  // Two short labels ("kg"/"lbs") would otherwise render as a control barely
+  // wider than the word - this keeps it the same visual weight as the
+  // four-option rest-duration segmented above it.
+  unitSegment: {
+    minWidth: 56,
   },
   segmentSelected: {
     backgroundColor: Colors.primary,

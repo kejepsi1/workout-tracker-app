@@ -106,6 +106,10 @@ export interface AuthUser {
   provider: AuthProviderId;
 }
 
+// The unit weights are *displayed* in. Never the unit they are stored in -
+// everything in AsyncStorage is canonically kg (see utils/unit-conversion.ts).
+export type WeightUnit = 'kg' | 'lbs';
+
 // User preferences, persisted to AsyncStorage by hooks/use-settings.tsx.
 export interface Settings {
   /** Start a rest countdown automatically when a set is ticked off. */
@@ -116,6 +120,11 @@ export interface Settings {
   vibrateOnRestComplete: boolean;
   /** Pre-fill new sets from workout history instead of leaving them empty. */
   autoFillFromHistory: boolean;
+  /**
+   * Which unit weights are shown and typed in. A display preference only:
+   * switching it reinterprets stored kg, it never rewrites them.
+   */
+  weightUnit: WeightUnit;
 }
 
 // The payload exchanged with the cloud backup service, and the shape stored

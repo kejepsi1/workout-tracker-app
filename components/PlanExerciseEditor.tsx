@@ -1,11 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {
+  getSetFieldLabels,
   getSetFields,
   SET_FIELD_ALLOWS_DECIMAL,
-  SET_FIELD_LABELS,
+  toDisplaySetValue,
+  toStorageSetValue,
 } from "../constants/exercise-fields";
 import { Colors, Exercise, PlanExercise, PlanSet, Spacing } from "../constants/theme";
+import { useSettings } from "../hooks/use-settings";
 import { ExerciseNameLink } from "./ExerciseNameLink";
 import { SetValueInput } from "./SetValueInput";
 
@@ -35,6 +38,14 @@ export function PlanExerciseEditor({
   // a target typed into a column the workout doesn't render would be dropped.
   const fields = getSetFields(exercise?.category);
 
+  // Read here rather than taken as a prop: both plan screens render this, and
+  // neither of them otherwise cares what unit is on screen. Conversion happens
+  // at this boundary, so onUpdateSet - and usePlanEditor behind it - keeps
+  // receiving and storing kg, and normalizePlanSet still sees canonical values.
+  const { settings } = useSettings();
+  const weightUnit = settings.weightUnit;
+  const setFieldLabels = getSetFieldLabels(weightUnit);
+
   return (
     <View style={styles.exerciseContainer}>
       <View style={styles.exerciseHeader}>
@@ -48,7 +59,7 @@ export function PlanExerciseEditor({
         <Text style={[styles.label, { width: 40 }]}>Set</Text>
         {fields.map(field => (
           <Text key={field} style={[styles.label, { flex: 1 }]}>
-            {SET_FIELD_LABELS[field]}
+            {setFieldLabels[field]}
           </Text>
         ))}
         {fields.length === 1 && <View style={{ flex: 1 }} />}
@@ -63,9 +74,11 @@ export function PlanExerciseEditor({
             {fields.map(field => (
               <SetValueInput
                 key={field}
-                value={set[field]}
+                value={toDisplaySetValue(field, set[field], weightUnit)}
                 allowDecimal={SET_FIELD_ALLOWS_DECIMAL[field]}
-                onChangeValue={(val) => onUpdateSet(setIdx, field, val)}
+                onChangeValue={(val) =>
+                  onUpdateSet(setIdx, field, toStorageSetValue(field, val, weightUnit))
+                }
               />
             ))}
             {fields.length === 1 && <View style={{ flex: 1 }} />}
